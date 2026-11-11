@@ -23,6 +23,23 @@ class TestRegen(TestBase):
         for f in files:
             os.remove(os.path.join(os.path.dirname(__file__), f"artifacts/{f}"))
 
+    def test_regen_graph(self):
+        from quads.cli.parser import parser as cli_parser
+
+        # quads_cli_call dispatches the action directly, so pin the parser wiring
+        # too: a dest/const typo would make --regen-graph a silent no-op.
+        assert cli_parser.parse_args(["--regen-graph"]).action == "regen_graph"
+
+        Config.__setattr__("foreman_unavailable", True)
+        Config.__setattr__("visual_web_dir", os.path.join(os.path.dirname(__file__), "artifacts/"))
+        self.quads_cli_call("regen_graph")
+
+        path = os.path.join(os.path.dirname(__file__), "artifacts/graph/allocation-graphic.html")
+        assert os.path.exists(path)
+        assert self._caplog.messages == ["Regenerated allocation graphic."]
+        os.remove(path)
+        os.rmdir(os.path.dirname(path))
+
     def test_regen_instack(self):
         Config.__setattr__("foreman_unavailable", True)
         Config.__setattr__("openstack_management", True)
