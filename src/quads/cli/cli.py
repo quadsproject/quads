@@ -30,6 +30,7 @@ from quads.quads_api import QuadsApi as Quads
 from quads.server.models import Assignment
 from quads.tools import reports
 from quads.tools.external.jira import Jira, JiraException
+from quads.tools.external.ssh_helper import SSHHelperException
 from quads.tools.foreman_heal import rbac as foreman_heal
 from quads.tools.make_instackenv_json import main as regen_instack
 from quads.tools.notify import main as notify
@@ -39,6 +40,7 @@ from quads.plugins.dispatchers import (
     get_switch_dispatcher,
     get_validator_dispatcher,
 )
+from quads.plugins.dispatchers.switch import SwitchDiscoveryError
 from quads.tools.conf_check import main as conf_check
 from quads.tools.helpers import get_host_types_from_yaml, get_or_create_event_loop
 from quads.helpers.utils import time_remaining
@@ -423,6 +425,184 @@ class QuadsCli:
 
         switch_dispatcher = get_switch_dispatcher()
         asyncio.run(switch_dispatcher.verify(_host, _cloud, _change))
+
+    def action_discover_hosts(self):
+        _switch_ip = self.cli_args.get("switch_ip")
+        _vendor = self.cli_args.get("ifswitchvendor")
+        _apply = self.cli_args.get("apply")
+        _host = self.cli_args.get("host")
+
+        if not _switch_ip:
+            raise CliException("--switch-ip is required for --discover-hosts")
+        # Validate usage before querying the switch so a malformed command fails the
+        # same way whether or not the switch happens to return any hosts.
+        if _apply and not _host:
+            raise CliException("--apply requires --host")
+
+        switch_dispatcher = get_switch_dispatcher()
+        try:
+            rows = asyncio.run(switch_dispatcher.discover(_switch_ip, _vendor))
+        except SwitchDiscoveryError as ex:
+            # No usable plugin for this switch (none enabled, unknown vendor, or an
+            # ambiguous multi-plugin set); exit nonzero instead of "no hosts".
+            raise CliException(str(ex))
+        except SSHHelperException as ex:
+            # A failed query exits nonzero so automation can tell it apart from an
+            # empty switch (which reports no hosts and exits 0).
+            raise CliException(f"Failed to query switch {_switch_ip}: {ex}")
+
+        if not rows:
+            self.logger.info(f"No hosts discovered on switch {_switch_ip}")
+            return 0
+
+        self.logger.info(f"Discovered {len(rows)} host NIC(s) on switch {_switch_ip}:")
+        self.logger.info(f"{'PORT':<16}{'MAC':<20}{'NEIGHBOR':<28}NAME")
+        for row in rows:
+            neighbor = row.get("neighbor") or "-"
+            if row.get("trunk"):
+                neighbor = f"{neighbor} (trunk)"
+            name = row.get("name") or "-"
+            self.logger.info(f"{row['switch_port']:<16}{row['mac_address']:<20}{neighbor:<28}{name}")
+
+        if _apply:
+            self._apply_discovered(_host, rows)
+
+        return 0
+
+    @staticmethod
+    def _host_label(name):
+        return name.split(".")[0].lower() if name else ""
+
+    @staticmethod
+    def _looks_like_mac(value):
+        # Reject a neighbor port-id that is really a MAC (colon, dotted or
+        # hyphenated) so it is not used as an interface name.
+        stripped = value.replace(":", "").replace(".", "").replace("-", "")
+        return len(stripped) == 12 and all(c in "0123456789abcdefABCDEF" for c in stripped)
+
+    def _apply_discovered(self, host, rows):
+        # ponytail: auto-attribution relies on the host advertising LLDP with its
+        # hostname; bare hosts with no OS won't match, fall back to --add-interface.
+        target = self._host_label(host)
+        matched = [row for row in rows if self._host_label(row.get("neighbor")) == target]
+        if not matched:
+            self.logger.warning(
+                "No LLDP-identified NICs matched host '%s'; review the table above and use --add-interface.",
+                host,
+            )
+            return
+
+        try:
+            host_obj = self.quads.get_host(host)
+        except (APIServerException, APIBadRequest) as ex:  # pragma: no cover
+            raise CliException(str(ex))
+        # Match discovered NICs to existing ones by MAC (the stable hardware id)
+        # so re-running discovery updates switch location instead of duplicating.
+        existing_by_mac = {
+            interface.mac_address.lower(): interface for interface in host_obj.interfaces if interface.mac_address
+        }
+        # Track MACs/names already on the host or created in this run so a second
+        # port learning the same MAC, or an LLDP name colliding with an existing
+        # interface (e.g. after a NIC swap), is skipped instead of duplicated:
+        # the server enforces no uniqueness and --rm-interface deletes by name.
+        seen_macs = set(existing_by_mac)
+        seen_names = {interface.name for interface in host_obj.interfaces if interface.name}
+
+        default_interface = conf.get("default_pxe_interface")
+        created = updated = unchanged = 0
+        for index, row in enumerate(matched):
+            if row.get("trunk"):
+                self.logger.warning("Skipping trunk/uplink port %s (multiple MACs learned)", row["switch_port"])
+                continue
+            mac = row["mac_address"]
+            existing = existing_by_mac.get(mac.lower())
+            if existing:
+                # Only the switch location is authoritative from discovery; keep
+                # the admin's interface name, speed and pxe_boot untouched.
+                data = {"id": existing.id}
+                if existing.switch_ip != row["switch_ip"]:
+                    data["switch_ip"] = row["switch_ip"]
+                if existing.switch_port != row["switch_port"]:
+                    data["switch_port"] = row["switch_port"]
+                row_vendor = row.get("switch_vendor")
+                if row_vendor and existing.switch_vendor != row_vendor:
+                    data["switch_vendor"] = row_vendor
+                if len(data) == 1:
+                    unchanged += 1
+                    self.logger.info("Interface %s (%s) already up to date on %s", existing.name, mac, host)
+                    continue
+                try:
+                    # post/patch only raise on 400/500; a 401/403 (bad/rotated
+                    # credentials, non-admin) comes back as a plain Response, so
+                    # check it or a silent no-write gets counted as applied.
+                    response = self.quads.update_interface(host, data)
+                    if response.ok:
+                        updated += 1
+                        self.logger.info("Updated interface %s (%s) on %s", existing.name, mac, host)
+                    else:
+                        self.logger.warning(
+                            "Could not update interface %s on %s: HTTP %s",
+                            existing.name,
+                            host,
+                            response.status_code,
+                        )
+                except (APIServerException, APIBadRequest) as ex:
+                    self.logger.warning("Could not update interface %s on %s: %s", existing.name, host, ex)
+                continue
+
+            if mac.lower() in seen_macs:
+                self.logger.warning(
+                    "Skipping %s on %s: this MAC was already applied this run (learned on multiple ports)",
+                    mac,
+                    row["switch_port"],
+                )
+                continue
+            port_info = row.get("name")
+            if port_info and not self._looks_like_mac(port_info):
+                name = port_info
+                if name in seen_names:
+                    # A real LLDP port-id already in use (e.g. a NIC swap reusing
+                    # an admin name) is a genuine collision; skip rather than
+                    # silently rename someone's interface.
+                    self.logger.warning(
+                        "Skipping %s on %s: interface name '%s' is already in use on %s",
+                        mac,
+                        row["switch_port"],
+                        name,
+                        host,
+                    )
+                    continue
+            else:
+                # No usable LLDP name: pick the next free nicN so a pre-existing
+                # nicN doesn't make us skip a real NIC.
+                nic_index = index + 1
+                while f"nic{nic_index}" in seen_names:
+                    nic_index += 1
+                name = f"nic{nic_index}"
+            seen_macs.add(mac.lower())
+            seen_names.add(name)
+            data = {
+                "name": name,
+                "mac_address": mac,
+                "switch_ip": row["switch_ip"],
+                "switch_port": row["switch_port"],
+                "switch_vendor": row.get("switch_vendor"),
+                "pxe_boot": bool(default_interface and name == default_interface),
+            }
+            try:
+                # See update above: a 401/403 is a returned Response, not a raised
+                # exception, so count the write only when the server accepted it.
+                response = self.quads.create_interface(host, data)
+                if response.ok:
+                    created += 1
+                    self.logger.info("Created interface %s (%s) on %s", name, mac, host)
+                else:
+                    self.logger.warning(
+                        "Could not create interface %s on %s: HTTP %s", name, host, response.status_code
+                    )
+            except (APIServerException, APIBadRequest) as ex:
+                self.logger.warning("Could not create interface %s on %s: %s", name, host, ex)
+        self.logger.info("Applied to %s: %d created, %d updated, %d unchanged", host, created, updated, unchanged)
 
     def _call_api_action(self, action: str):
         try:
