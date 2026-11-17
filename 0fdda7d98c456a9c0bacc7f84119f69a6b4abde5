@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "01530773_42ab2bb2",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 811,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-17T09:06:46Z",
+      "side": 1,
+      "message": "I hear you, I think INFO makes more sense as we\u0027ll always get this when we get a match.  I would consider WARN for something someone should be aware of but might not need to worry about yet e.g. a deprecation notice, etc.",
+      "parentUuid": "8311fa7c_6ea949e3",
+      "revId": "0fdda7d98c456a9c0bacc7f84119f69a6b4abde5",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "815f0d30_54939695",
         "filename": "tests/unit/test_badfish_idrac10.py",
         "patchSetId": 3
