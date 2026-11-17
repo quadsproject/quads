@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "f77b5d4e_9b33d71e",
+        "filename": "src/quads/tools/allocation_graph.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1039924
+      },
+      "writtenOn": "2026-11-17T09:12:55Z",
+      "side": 1,
+      "message": "Issue #105 asks for blocks sized vertically to represent the number of machines in the allocation. This rev uses fixed-height lanes and shows the host count in the gutter label instead, so bar height no longer encodes machine count. The scalability reason is sound, but the implementation now deviates from the issue\u0027s stated criteria. Confirm that\u0027s intentional and update issue #105 so it matches.",
+      "revId": "73c4f8eb1f822449ba9ee4068438d38c32b986c1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "60f3c664_c9593ed9",
