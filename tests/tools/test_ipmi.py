@@ -192,3 +192,111 @@ class TestIPMI:
 
         assert result is False
         ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_get_manufacturer_dell(self, mock_execute, ipmi_instance):
+        mock_execute.return_value = (
+            "Device ID                 : 32\n"
+            "Manufacturer ID           : 674\n"
+            "Manufacturer Name         : Dell Inc.\n"
+        )
+
+        result = await ipmi_instance.get_manufacturer()
+
+        assert result == "Dell Inc."
+        mock_execute.assert_called_once_with(["mc", "info"])
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_get_manufacturer_hpe(self, mock_execute, ipmi_instance):
+        mock_execute.return_value = (
+            "Device ID                 : 19\n"
+            "Manufacturer ID           : 47196\n"
+            "Manufacturer Name         : Hewlett Packard Enterprise\n"
+        )
+
+        result = await ipmi_instance.get_manufacturer()
+
+        assert result == "Hewlett Packard Enterprise"
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_get_manufacturer_unreachable(self, mock_execute, ipmi_instance):
+        mock_execute.side_effect = RuntimeError("IPMI command failed (rc=1): Unable to establish session")
+
+        result = await ipmi_instance.get_manufacturer()
+
+        assert result is None
+        ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_reset_mc_success(self, mock_execute, ipmi_instance):
+        result = await ipmi_instance.reset_mc()
+
+        assert result is None
+        mock_execute.assert_called_once_with(["mc", "reset", "cold"])
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_reset_mc_error_is_best_effort(self, mock_execute, ipmi_instance):
+        """A dropped session on the completion code must not fail the move."""
+        mock_execute.side_effect = RuntimeError("IPMI command failed (rc=1): Unable to establish session")
+
+        result = await ipmi_instance.reset_mc()
+
+        assert result is None
+        ipmi_instance.logger.warning.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_wait_ready_settles_before_first_probe(self, mock_sleep, mock_execute, ipmi_instance):
+        mock_execute.side_effect = ["BMC info", "BMC info"]
+
+        result = await ipmi_instance.wait_ready()
+
+        assert result is True
+        assert mock_execute.call_count == 2
+        mock_sleep.assert_any_call(10)
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_wait_ready_success_after_retry(self, mock_sleep, mock_execute, ipmi_instance):
+        mock_execute.side_effect = [RuntimeError("BMC down"), "BMC info", "BMC info"]
+
+        result = await ipmi_instance.wait_ready()
+
+        assert result is True
+        assert mock_execute.call_count == 3
+        assert mock_sleep.call_count == 3
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    @patch("quads.tools.external.ipmi.time.monotonic", side_effect=[0, 0.5, 0.9, 1.0])
+    async def test_wait_ready_timeout(self, mock_monotonic, mock_sleep, mock_execute, ipmi_instance):
+        mock_execute.side_effect = RuntimeError("BMC down")
+
+        result = await ipmi_instance.wait_ready(timeout=1, interval=0.5)
+
+        assert result is False
+        assert mock_execute.call_count == 2
+        assert mock_sleep.call_count == 3
+        ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    @patch("quads.tools.external.ipmi.time.monotonic", side_effect=[0, 10, 20, 30, 35])
+    async def test_wait_ready_requires_consecutive_probes(
+        self, mock_monotonic, mock_sleep, mock_execute, ipmi_instance
+    ):
+        mock_execute.side_effect = ["ok", RuntimeError("flap"), "ok", "ok"]
+
+        result = await ipmi_instance.wait_ready(timeout=40, interval=10)
+
+        assert result is True
+        assert mock_execute.call_count == 4  # the success before the flap must not count
