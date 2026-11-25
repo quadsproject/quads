@@ -120,12 +120,13 @@ curl -s -k \
 > [!NOTE]
 > After scheduling, QUADS moves hosts through a 12-stage pipeline (switch config, IPMI, hardware prep, provisioning, validation, etc.).
 >
-> The progress API lets you track each host's current stage without waiting for the final `validated` flag.
+> The progress API lets you track each host's current stage without waiting for the final `validated` flag. Users only see moves for assignments they own; admins see all moves.
 
 Query progress for a specific host:
 
 ```bash
-curl -s https://quads.example.com/api/v3/moves/progress/host1.example.com | jq
+curl -s https://quads.example.com/api/v3/moves/progress/host1.example.com \
+  -H "Authorization: Bearer $TOKEN" | jq
 ```
 
 Response:
@@ -147,13 +148,14 @@ Response:
 Query all active moves for your cloud:
 
 ```bash
-curl -s https://quads.example.com/api/v3/moves/progress/?cloud=cloud02 | jq
+curl -s https://quads.example.com/api/v3/moves/progress/?cloud=cloud02 \
+  -H "Authorization: Bearer $TOKEN" | jq
 ```
 
 > [!TIP]
 > Use `watch` for a live dashboard while waiting for your environment:
 > ```bash
-> watch -n 10 'curl -s https://quads.example.com/api/v3/moves/progress/?cloud=cloud02 | jq'
+> watch -n 10 'curl -s https://quads.example.com/api/v3/moves/progress/?cloud=cloud02 -H "Authorization: Bearer $TOKEN" | jq'
 > ```
 
 ### Wait for validation via REST
