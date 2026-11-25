@@ -192,3 +192,47 @@ class TestIPMI:
 
         assert result is False
         ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_reset_mc_success(self, mock_execute, ipmi_instance):
+        result = await ipmi_instance.reset_mc()
+
+        assert result is True
+        mock_execute.assert_called_once_with(["mc", "reset", "cold"])
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_reset_mc_failure(self, mock_execute, ipmi_instance):
+        mock_execute.side_effect = RuntimeError("IPMI command failed (rc=1): Unable to establish session")
+
+        result = await ipmi_instance.reset_mc()
+
+        assert result is False
+        ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_wait_ready_success_after_retry(self, mock_sleep, mock_execute, ipmi_instance):
+        mock_execute.side_effect = [RuntimeError("BMC down"), "BMC info", "BMC info"]
+
+        result = await ipmi_instance.wait_ready()
+
+        assert result is True
+        assert mock_execute.call_count == 3
+        assert mock_sleep.call_count == 2
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    @patch("quads.tools.external.ipmi.time.monotonic", side_effect=[0, 0.5, 0.9, 1.0])
+    async def test_wait_ready_timeout(self, mock_monotonic, mock_sleep, mock_execute, ipmi_instance):
+        mock_execute.side_effect = RuntimeError("BMC down")
+
+        result = await ipmi_instance.wait_ready(timeout=1, interval=0.5)
+
+        assert result is False
+        assert mock_execute.call_count == 2
+        assert mock_sleep.call_count == 2
+        ipmi_instance.logger.error.assert_called_once()
