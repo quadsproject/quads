@@ -450,7 +450,7 @@ class ScheduleDao(BaseDao):
         return result
 
     @classmethod
-    def get_active_moves(cls, cloud: str = None, status: str = None) -> List[Schedule]:
+    def get_active_moves(cls, cloud: str = None, status: str = None, owner: str = None) -> List[Schedule]:
         now = datetime.now()
         # In-flight move tracking, not occupancy: end stays inclusive so a move
         # pending at its schedule end can finish. Do not change to end > now.
@@ -464,17 +464,21 @@ class ScheduleDao(BaseDao):
             .filter(Schedule.move_status != "completed")
             .filter(Schedule.end >= now)
         )
+        if cloud or owner:
+            query = query.join(Assignment)
         if cloud:
-            query = query.join(Assignment).join(Cloud).filter(Cloud.name == cloud)
+            query = query.join(Cloud).filter(Cloud.name == cloud)
         if status:
             query = query.filter(Schedule.move_status == status)
+        if owner:
+            query = query.filter(Assignment.owner == owner)
         return query.all()
 
     @classmethod
-    def get_active_move_by_hostname(cls, hostname: str) -> Optional[Schedule]:
+    def get_active_move_by_hostname(cls, hostname: str, owner: str = None) -> Optional[Schedule]:
         now = datetime.now()
         # Same inclusive end intent as get_active_moves; see comment there.
-        return (
+        query = (
             db.session.query(Schedule)
             .join(Host, Schedule.host_id == Host.id)
             .options(
@@ -486,5 +490,7 @@ class ScheduleDao(BaseDao):
             .filter(Schedule.move_status != "completed")
             .filter(Schedule.end >= now)
             .order_by(Schedule.id.desc())
-            .first()
         )
+        if owner:
+            query = query.join(Assignment).filter(Assignment.owner == owner)
+        return query.first()
