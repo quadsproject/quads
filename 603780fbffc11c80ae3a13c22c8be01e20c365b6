@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "560fe4b9_a1c6e78a",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-25T15:55:36Z",
+      "side": 1,
+      "message": "Fixed in PS2: the reset progress now reuses the valid ipmi_config status (the message field carries the detail, error_message stays \"Failed at bmc_reset\"), and the new tests thread a schedule_id so the update path is asserted.",
+      "parentUuid": "a7be67ff_36e3bb2f",
+      "revId": "603780fbffc11c80ae3a13c22c8be01e20c365b6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "323b57c5_9b863e36",
         "filename": "src/quads/tools/external/ipmi.py",
         "patchSetId": 1
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-25T15:17:13Z",
       "side": 1,
       "message": "`mc reset cold` can return while the previous IPMI session is still briefly alive, so the first `mc info` may succeed just before the BMC actually goes down; the credential config then hits the reset window. Consider a short settle delay before polling or requiring two consecutive successful probes. Also note the reset path has no retry while `_configure_and_verify_ipmi` retries 3 times.",
+      "revId": "603780fbffc11c80ae3a13c22c8be01e20c365b6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4462cc77_520529a6",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 132,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-25T15:55:36Z",
+      "side": 1,
+      "message": "Addressed in PS2: wait_ready now requires two consecutive successful mc info probes before returning, so a first probe that lands in the pre-down window no longer lets the credential config start against a dead BMC.",
+      "parentUuid": "323b57c5_9b863e36",
       "revId": "603780fbffc11c80ae3a13c22c8be01e20c365b6",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
