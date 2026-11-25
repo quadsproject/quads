@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1604a644_afb691ae",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-25T16:10:08Z",
+      "side": 1,
+      "message": "A `wait_ready` timeout reports the same `Failed at bmc_reset` as a reset failure (line 156). A distinct message (e.g. `Failed at bmc_wait`) would let the move status view tell the two paths apart.",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ed789671_d01590c2",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-25T16:10:08Z",
+      "side": 1,
+      "message": "`process.communicate()` has no timeout, so `reset_mc` and the `wait_ready` poll loop can overrun the advertised 240s budget (or hang the move) if `ipmitool` wedges against a half-up BMC. Consider `asyncio.wait_for` around the subprocess, e.g. 30s per command, so the reset+wait step is truly bounded.",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9f318b6c_72b816d5",
+        "filename": "tests/plugins/test_release_standard.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-25T16:10:08Z",
+      "side": 1,
+      "message": "This test asserts the reset ran and config ran, but not their order: moving the reset block below `_configure_and_verify_ipmi` would still pass. Collect the await order (e.g. a shared list in the AsyncMock side effects) and assert reset-before-config to match the test name.",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
