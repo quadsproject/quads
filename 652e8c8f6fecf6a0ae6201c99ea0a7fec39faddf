@@ -16,6 +16,23 @@
       "message": "When no member is optical (or all member GETs fail to parse), `fallback` stays None and `unmount_virtual_media` posts EjectMedia to a URL containing `None`, then raises a generic BadfishException on the 404. Raise `BadfishException(\"No virtual optical media device found.\")` when `fallback` is None, matching the non-prefer path.",
       "revId": "652e8c8f6fecf6a0ae6201c99ea0a7fec39faddf",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6a75592f_20b92ac5",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 1400,
+      "author": {
+        "id": 1039924
+      },
+      "writtenOn": "2026-11-25T15:56:47Z",
+      "side": 1,
+      "message": "The prefer_inserted branch returns fallback, which stays None when no member is optical or every member JSON fails to parse from get_request, so unmount_virtual_media then builds host_uri + \"None/Actions/VirtualMedia.EjectMedia\" and POSTs a bogus URL. The non-prefer path raises BadfishException(\"No virtual optical media device found.\") for the same case. Suggest raising here too for parity; a host whose virtual media is only non-optical otherwise gets a misleading unmount error after a garbage request.",
+      "revId": "652e8c8f6fecf6a0ae6201c99ea0a7fec39faddf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
