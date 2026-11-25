@@ -129,11 +129,41 @@ class StandardReleasePlugin(ReleasePlugin):
             if _assignment.boot_order:
                 boot_order = _assignment.boot_order
 
+        _is_supermicro = is_supermicro(host)
+
         # Configure and verify IPMI credentials
         config_ipmi = Config["plugins"]["badfish"]
         ipmi_username = config_ipmi["ipmi_username"]
         ipmi_password = config_ipmi["ipmi_password"]
         ipmi_new_pass = f"{Config['infra_location']}@{ticket}" if ticket else ipmi_password
+
+        # Cold-reset the iDRAC first: a stale BMC makes the Foreman boot fail
+        # until the iDRAC is rebooted, so no IPMI work before it answers.
+        # Only iDRAC (Dell) BMCs need this; the vendor is probed from the BMC
+        # itself because badfish's runtime vendor is only known after the
+        # serialized hardware init below. Reset at most twice per move: on the
+        # first attempt, and once on a retry while the move has not yet seen
+        # a ready BMC (badfish init fails while the iDRAC web server boots).
+        # After that keep the BMC up so Redfish can finish booting and the
+        # next retry succeeds without another reset.
+        _schedule = self.quads.get_schedule(schedule_id) if schedule_id else None
+        _reset_allowed = not _schedule or _schedule.move_message in (None, "iDRAC cold reset issued")
+        bmc_ipmi = IPMI(host, ipmi_username, ipmi_password, logger=self.logger)
+        manufacturer = None if _is_supermicro else await bmc_ipmi.get_manufacturer()
+        # ipmitool <= 1.8.18 spells PEN 674 "DELL Inc" without the period
+        if manufacturer and manufacturer.lower().startswith("dell") and _reset_allowed:
+            await bmc_ipmi.reset_mc()
+            self.logger.info(f"iDRAC cold reset issued for {host}")
+            await self._report_progress(schedule_id, "ipmi_config", "iDRAC cold reset issued")
+            if not await bmc_ipmi.wait_ready():
+                self._update_host_on_failure(
+                    host_obj,
+                    schedule_id=schedule_id,
+                    error_message="Failed at bmc_wait",
+                )
+                return False
+            self.logger.info(f"iDRAC BMC ready (ipmi + redfish) for {host}")
+            await self._report_progress(schedule_id, "ipmi_config", "iDRAC BMC ready")
 
         ipmi = await self._configure_and_verify_ipmi(host, ipmi_username, ipmi_password, ipmi_new_pass, rebuild)
         if ipmi is None:
@@ -151,8 +181,6 @@ class StandardReleasePlugin(ReleasePlugin):
                 self.logger.warning(f"Failed to gate IPMI user for {host}, continuing")
             else:
                 self.logger.info(f"IPMI user gated for {host} until validation completes")
-
-        _is_supermicro = is_supermicro(host)
 
         if rebuild and target_cloud.name != host_obj.default_cloud.name:
             # Handle PDU management if configured
