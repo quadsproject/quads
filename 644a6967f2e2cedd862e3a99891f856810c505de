@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3c251b7c_4c74b97a",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 1392,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-25T16:10:11Z",
+      "side": 1,
+      "message": "Parse failures here `continue` silently. If the inserted member\u0027s GET returns non-JSON, the resolver falls back to the first optical member and can still eject the wrong instance, which is exactly the failure this change fixes. Log a warning on the `ValueError` so an odd eject is diagnosable.",
+      "revId": "644a6967f2e2cedd862e3a99891f856810c505de",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
