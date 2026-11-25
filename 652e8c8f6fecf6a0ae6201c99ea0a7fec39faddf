@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b9968fc3_721abaf2",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 1400,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-25T15:17:14Z",
+      "side": 1,
+      "message": "When no member is optical (or all member GETs fail to parse), `fallback` stays None and `unmount_virtual_media` posts EjectMedia to a URL containing `None`, then raises a generic BadfishException on the 404. Raise `BadfishException(\"No virtual optical media device found.\")` when `fallback` is None, matching the non-prefer path.",
+      "revId": "652e8c8f6fecf6a0ae6201c99ea0a7fec39faddf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
