@@ -33,6 +33,42 @@
       "message": "The prefer_inserted branch returns fallback, which stays None when no member is optical or every member JSON fails to parse from get_request, so unmount_virtual_media then builds host_uri + \"None/Actions/VirtualMedia.EjectMedia\" and POSTs a bogus URL. The non-prefer path raises BadfishException(\"No virtual optical media device found.\") for the same case. Suggest raising here too for parity; a host whose virtual media is only non-optical otherwise gets a misleading unmount error after a garbage request.",
       "revId": "652e8c8f6fecf6a0ae6201c99ea0a7fec39faddf",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6c991f9f_c7c7e2eb",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 1400,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-25T16:01:13Z",
+      "side": 1,
+      "message": "Fixed in PS2: the prefer_inserted branch now raises BadfishException(\"No virtual optical media device found.\") when no optical member resolves, matching the non-prefer path, so no EjectMedia POST to a None URL is ever made. A regression test with USB-Stick-only members asserts the raise and that no POST is sent.",
+      "parentUuid": "6a75592f_20b92ac5",
+      "revId": "652e8c8f6fecf6a0ae6201c99ea0a7fec39faddf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f47f562_862db34d",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 1400,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-25T16:01:13Z",
+      "side": 1,
+      "message": "Fixed in PS2: fallback is checked before unmount_virtual_media builds the action URL; a non-optical collection now raises the same \"No virtual optical media device found.\" error as the non-prefer path.",
+      "parentUuid": "b9968fc3_721abaf2",
+      "revId": "652e8c8f6fecf6a0ae6201c99ea0a7fec39faddf",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
