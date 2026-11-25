@@ -179,6 +179,37 @@ class TestVirtualMediaActions:
         assert badfish_instance.post_request.call_args[0][0] == url("%s/Actions/VirtualMedia.EjectMedia" % MEMBER_ONE)
 
     @pytest.mark.asyncio
+    async def test_unmount_prefers_inserted_member(self, badfish_instance):
+        """iDRAC10 serves two optical instances; eject the one holding media."""
+        badfish_instance.virtual_media_resource = SYSTEM_VM
+        responses = {
+            url(SYSTEM_VM): make_response(payload=media_collection(MEMBER_TWO, MEMBER_ONE)),
+            url(MEMBER_TWO): make_response(payload={"Id": "2", "Inserted": False, "MediaTypes": OPTICAL_MEDIA_TYPES}),
+            url(MEMBER_ONE): make_response(
+                payload={"Id": "1", "Inserted": True, "ImageName": "boot.iso", "MediaTypes": OPTICAL_MEDIA_TYPES}
+            ),
+        }
+        badfish_instance.get_request = AsyncMock(side_effect=router(responses))
+        badfish_instance.post_request = AsyncMock(return_value=make_response(status=204))
+
+        assert await badfish_instance.unmount_virtual_media() is True
+        assert badfish_instance.post_request.call_args[0][0] == url("%s/Actions/VirtualMedia.EjectMedia" % MEMBER_ONE)
+
+    @pytest.mark.asyncio
+    async def test_unmount_falls_back_to_first_optical_when_none_inserted(self, badfish_instance):
+        badfish_instance.virtual_media_resource = SYSTEM_VM
+        responses = {
+            url(SYSTEM_VM): make_response(payload=media_collection(MEMBER_TWO, MEMBER_ONE)),
+            url(MEMBER_TWO): make_response(payload={"Id": "2", "Inserted": False, "MediaTypes": OPTICAL_MEDIA_TYPES}),
+            url(MEMBER_ONE): make_response(payload={"Id": "1", "Inserted": False, "MediaTypes": OPTICAL_MEDIA_TYPES}),
+        }
+        badfish_instance.get_request = AsyncMock(side_effect=router(responses))
+        badfish_instance.post_request = AsyncMock(return_value=make_response(status=500))
+
+        assert await badfish_instance.unmount_virtual_media() is False
+        assert badfish_instance.post_request.call_args[0][0] == url("%s/Actions/VirtualMedia.EjectMedia" % MEMBER_TWO)
+
+    @pytest.mark.asyncio
     async def test_mount_virtual_media_numeric_ids(self, badfish_instance):
         badfish_instance.virtual_media_resource = SYSTEM_VM
         responses = {
