@@ -179,6 +179,52 @@ class TestVirtualMediaActions:
         assert badfish_instance.post_request.call_args[0][0] == url("%s/Actions/VirtualMedia.EjectMedia" % MEMBER_ONE)
 
     @pytest.mark.asyncio
+    async def test_unmount_prefers_inserted_member(self, badfish_instance):
+        """iDRAC10 serves two optical instances; eject the one holding media."""
+        badfish_instance.virtual_media_resource = SYSTEM_VM
+        responses = {
+            url(SYSTEM_VM): make_response(payload=media_collection(MEMBER_TWO, MEMBER_ONE)),
+            url(MEMBER_TWO): make_response(payload={"Id": "2", "Inserted": False, "MediaTypes": OPTICAL_MEDIA_TYPES}),
+            url(MEMBER_ONE): make_response(
+                payload={"Id": "1", "Inserted": True, "ImageName": "boot.iso", "MediaTypes": OPTICAL_MEDIA_TYPES}
+            ),
+        }
+        badfish_instance.get_request = AsyncMock(side_effect=router(responses))
+        badfish_instance.post_request = AsyncMock(return_value=make_response(status=204))
+
+        assert await badfish_instance.unmount_virtual_media() is True
+        assert badfish_instance.post_request.call_args[0][0] == url("%s/Actions/VirtualMedia.EjectMedia" % MEMBER_ONE)
+
+    @pytest.mark.asyncio
+    async def test_unmount_falls_back_to_first_optical_when_none_inserted(self, badfish_instance):
+        badfish_instance.virtual_media_resource = SYSTEM_VM
+        responses = {
+            url(SYSTEM_VM): make_response(payload=media_collection(MEMBER_TWO, MEMBER_ONE)),
+            url(MEMBER_TWO): make_response(payload={"Id": "2", "Inserted": False, "MediaTypes": OPTICAL_MEDIA_TYPES}),
+            url(MEMBER_ONE): make_response(payload={"Id": "1", "Inserted": False, "MediaTypes": OPTICAL_MEDIA_TYPES}),
+        }
+        badfish_instance.get_request = AsyncMock(side_effect=router(responses))
+        badfish_instance.post_request = AsyncMock(return_value=make_response(status=500))
+
+        assert await badfish_instance.unmount_virtual_media() is False
+        assert badfish_instance.post_request.call_args[0][0] == url("%s/Actions/VirtualMedia.EjectMedia" % MEMBER_TWO)
+
+    @pytest.mark.asyncio
+    async def test_unmount_raises_without_optical_device(self, badfish_instance):
+        badfish_instance.virtual_media_resource = SYSTEM_VM
+        responses = {
+            url(SYSTEM_VM): make_response(payload=media_collection(MEMBER_ONE, MEMBER_TWO)),
+            url(MEMBER_ONE): make_response(payload={"Id": "1", "MediaTypes": ["USBStick"]}),
+            url(MEMBER_TWO): make_response(payload={"Id": "2", "MediaTypes": ["USBStick"]}),
+        }
+        badfish_instance.get_request = AsyncMock(side_effect=router(responses))
+        badfish_instance.post_request = AsyncMock()
+
+        with pytest.raises(BadfishException, match="No virtual optical media device found."):
+            await badfish_instance.unmount_virtual_media()
+        badfish_instance.post_request.assert_not_awaited()
+
+    @pytest.mark.asyncio
     async def test_mount_virtual_media_numeric_ids(self, badfish_instance):
         badfish_instance.virtual_media_resource = SYSTEM_VM
         responses = {
@@ -190,6 +236,45 @@ class TestVirtualMediaActions:
 
         assert await badfish_instance.mount_virtual_media("http://example.com/boot.iso") is True
         assert badfish_instance.post_request.call_args[0][0] == url("%s/Actions/VirtualMedia.InsertMedia" % MEMBER_ONE)
+
+    @pytest.mark.asyncio
+    async def test_unmount_warns_on_unparseable_member(self, badfish_instance):
+        badfish_instance.virtual_media_resource = SYSTEM_VM
+        broken = make_response()
+        broken.text = AsyncMock(return_value="<html>err</html>")
+        responses = {
+            url(SYSTEM_VM): make_response(payload=media_collection(MEMBER_ONE, MEMBER_TWO)),
+            url(MEMBER_ONE): broken,
+            url(MEMBER_TWO): make_response(payload={"Id": "2", "Inserted": True, "MediaTypes": OPTICAL_MEDIA_TYPES}),
+        }
+        badfish_instance.get_request = AsyncMock(side_effect=router(responses))
+
+        with patch("quads.tools.external.badfish.logger") as logger:
+            assert (
+                await badfish_instance.get_virtual_media_device([MEMBER_ONE, MEMBER_TWO], prefer_inserted=True)
+                == MEMBER_TWO
+            )
+        logger.warning.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_unmount_warns_on_member_query_error(self, badfish_instance):
+        responses = {
+            url(MEMBER_TWO): make_response(payload={"Id": "2", "Inserted": True, "MediaTypes": OPTICAL_MEDIA_TYPES}),
+        }
+
+        def _resolve(uri):
+            if uri == url(MEMBER_ONE):
+                raise BadfishException("boom")
+            return responses[uri]
+
+        badfish_instance.get_request = AsyncMock(side_effect=_resolve)
+
+        with patch("quads.tools.external.badfish.logger") as logger:
+            assert (
+                await badfish_instance.get_virtual_media_device([MEMBER_ONE, MEMBER_TWO], prefer_inserted=True)
+                == MEMBER_TWO
+            )
+        logger.warning.assert_called_once()
 
 
 class TestOsDeploymentResource:
@@ -231,10 +316,28 @@ class TestOsDeploymentResource:
     @pytest.mark.asyncio
     async def test_detach_remote_image_uses_resolved_resource(self, badfish_instance):
         badfish_instance.get_request = AsyncMock(side_effect=router({url(OEM_OSD): make_response()}))
-        badfish_instance.post_request = AsyncMock(return_value=make_response())
+        badfish_instance.post_request = AsyncMock(
+            side_effect=[
+                make_response(payload={"ISOAttachStatus": "Attached"}),
+                make_response(),
+            ]
+        )
 
         assert await badfish_instance.detach_remote_image() is True
         expected = url("%s/Actions/DellOSDeploymentService.DetachISOImage" % OEM_OSD)
+        assert badfish_instance.post_request.call_args[0][0] == expected
+
+    @pytest.mark.asyncio
+    async def test_detach_remote_image_skips_when_not_attached(self, badfish_instance):
+        """The false detach failure: nothing attached means nothing to do."""
+        badfish_instance.get_request = AsyncMock(side_effect=router({url(OEM_OSD): make_response()}))
+        badfish_instance.post_request = AsyncMock(
+            return_value=make_response(payload={"ISOAttachStatus": "NotAttached"})
+        )
+
+        assert await badfish_instance.detach_remote_image() is True
+        badfish_instance.post_request.assert_awaited_once()
+        expected = url("%s/Actions/DellOSDeploymentService.GetAttachStatus" % OEM_OSD)
         assert badfish_instance.post_request.call_args[0][0] == expected
 
     @pytest.mark.asyncio
@@ -245,6 +348,28 @@ class TestOsDeploymentResource:
         assert await badfish_instance.check_remote_image() is True
         expected = url("%s/Actions/DellOSDeploymentService.GetAttachStatus" % OEM_OSD)
         assert badfish_instance.post_request.call_args[0][0] == expected
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "status,payload",
+        [(500, {}), (200, {"ISOAttachStatus": "Attaching"}), (200, {}), (200, [])],
+    )
+    async def test_detach_remote_image_attempts_detach_on_ambiguous_status(self, badfish_instance, status, payload):
+        """An inconclusive GetAttachStatus must attempt the detach, not skip it."""
+        badfish_instance.get_request = AsyncMock(side_effect=router({url(OEM_OSD): make_response()}))
+        badfish_instance.post_request = AsyncMock(
+            side_effect=[
+                make_response(status=status, payload=payload),
+                make_response(status=500),
+            ]
+        )
+
+        assert await badfish_instance.detach_remote_image() is False
+        assert badfish_instance.post_request.call_count == 2
+        status_uri = url("%s/Actions/DellOSDeploymentService.GetAttachStatus" % OEM_OSD)
+        detach_uri = url("%s/Actions/DellOSDeploymentService.DetachISOImage" % OEM_OSD)
+        assert badfish_instance.post_request.call_args_list[0][0][0] == status_uri
+        assert badfish_instance.post_request.call_args_list[1][0][0] == detach_uri
 
     @pytest.mark.asyncio
     async def test_boot_remote_image_uses_resolved_resource(self, badfish_instance):
