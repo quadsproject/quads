@@ -92,7 +92,7 @@ curl http://localhost/api/v3/hosts | python -m json.tool
 ## Authentication
 * The QUADS API uses a simple token-based authentication mechanism.
 * You can generate a token doing a login with basic auth and then using the token for subsequent requests.
-* Most GET requests are open with no authentication required with a few exceptions such as `/api/v3/me` and `/api/v3/users`, which require a valid token.
+* Most GET requests are open with no authentication required with a few exceptions such as `/api/v3/me`, `/api/v3/users` and the `/api/v3/moves` endpoints, which require a valid token.
 * All state-changing requests (POST, PATCH, DELETE) require a valid token to be passed in the `Authorization` header.
 
 ### Example Login Request
@@ -148,9 +148,9 @@ curl -X POST -u $USERNAME:$PASSWORD -H 'accept: application/json' 'http://localh
     - `/api/v3/assignments/<id>/ssh-keys`   Retrieve SSH keys for an assignment (requires auth)
     - `/api/v3/notifications`       Retrieve a list of notifications
     - `/api/v3/notifications/<id>`  Retrieve a specific notification
-    - `/api/v3/moves`               Obtain a list of hosts with their current and future clouds
-    - `/api/v3/moves/progress/`     List all active move progress records (supports `?cloud=` and `?status=` filters)
-    - `/api/v3/moves/progress/<hostname>` Get move progress for a specific host
+    - `/api/v3/moves`               Obtain a list of hosts with their current and future clouds (requires auth)
+    - `/api/v3/moves/progress/`     List all active move progress records (supports `?cloud=` and `?status=` filters) (requires auth)
+    - `/api/v3/moves/progress/<hostname>` Get move progress for a specific host (requires auth)
     - `/api/v3/me`                  Obtain the authenticated user identity and roles (requires auth)
     - `/api/v3/users?google_id=<id>` Look up a user by Google ID (requires auth); the query parameter is required
     - `/api/v3/users/<email>`       Obtain metadata for a specific user (requires auth)
@@ -679,19 +679,25 @@ curl -X 'POST' \
 Query all active moves across all clouds:
 
 ```bash
-curl -s http://localhost/api/v3/moves/progress/ | jq
+curl -s \
+  'http://localhost/api/v3/moves/progress/' \
+  -H 'Authorization: Bearer $TOKEN' | jq
 ```
 
 Filter by a specific cloud:
 
 ```bash
-curl -s 'http://localhost/api/v3/moves/progress/?cloud=cloud02' | jq
+curl -s \
+  'http://localhost/api/v3/moves/progress/?cloud=cloud02' \
+  -H 'Authorization: Bearer $TOKEN' | jq
 ```
 
 Query a specific host:
 
 ```bash
-curl -s http://localhost/api/v3/moves/progress/host01.example.com | jq
+curl -s \
+  'http://localhost/api/v3/moves/progress/host01.example.com' \
+  -H 'Authorization: Bearer $TOKEN' | jq
 ```
 
 - Response:
@@ -711,7 +717,7 @@ curl -s http://localhost/api/v3/moves/progress/host01.example.com | jq
 ```
 
 > [!NOTE]
-> Progress GET endpoints do not require authentication, matching the pattern of other read-only endpoints. Write endpoints (`POST`, `PATCH`) require admin authentication.
+> Progress GET endpoints require authentication; non-admin users only see moves for assignments they own. Write endpoints (`POST`, `PATCH`) require admin authentication.
 
 > [!TIP]
 > The `status` field progresses through: `pending` > `switch_config` > `ipmi_config` > `hardware_prep` > `power_on` > `provisioning` > `cleanup` > `reboot` > `post_install` > `foreman_rbac` > `validation` > `released` > `completed`. Hosts that fail report `status: "failed"` with details in `error_message`.

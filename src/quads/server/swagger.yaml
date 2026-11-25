@@ -2509,6 +2509,8 @@ paths:
       summary: Returns a list of hosts that are transitioning with the source and target clouds
       tags:
         - Moves
+      security:
+        - BearerAuth: [ ]
       parameters:
         - name: date
           in: query
@@ -2537,6 +2539,8 @@ paths:
       summary: Returns all active move progress records
       tags:
         - Moves
+      security:
+        - BearerAuth: [ ]
       parameters:
         - name: cloud
           in: query
@@ -2571,6 +2575,8 @@ paths:
       summary: Returns move progress for a specific host
       tags:
         - Moves
+      security:
+        - BearerAuth: [ ]
       parameters:
         - name: hostname
           in: path
