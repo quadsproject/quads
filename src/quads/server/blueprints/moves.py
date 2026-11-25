@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flask import Blueprint, Response, jsonify, make_response, request
+from flask import Blueprint, Response, g, jsonify, make_response, request
 
 from quads.helpers.timeutil import format_iso_utc
 from quads.server.blueprints import check_access
@@ -10,6 +10,13 @@ from quads.server.dao.schedule import ScheduleDao
 from quads.server.models import MoveStatus, Schedule
 
 moves_bp = Blueprint("moves", __name__)
+
+
+def _move_owner():
+    """Non-admin users only see moves for assignments they own."""
+    if "admin" in [role.name for role in g.current_user.roles]:
+        return None
+    return g.current_user.email.split("@")[0]
 
 
 def _progress_to_dict(schedule):
@@ -28,6 +35,7 @@ def _progress_to_dict(schedule):
 
 
 @moves_bp.route("/")
+@check_access(["admin"])
 def get_moves() -> Response:
     """
     Returns a list of hosts that need to be moved from one cloud to another.
@@ -80,6 +88,7 @@ def get_moves() -> Response:
 
 
 @moves_bp.route("/progress/")
+@check_access(["admin", "user"])
 def get_all_move_status() -> Response:
     cloud = request.args.get("cloud")
     status = request.args.get("status")
@@ -97,13 +106,14 @@ def get_all_move_status() -> Response:
                 ),
                 400,
             )
-    moves = ScheduleDao.get_active_moves(cloud=cloud, status=status)
+    moves = ScheduleDao.get_active_moves(cloud=cloud, status=status, owner=_move_owner())
     return jsonify([_progress_to_dict(m) for m in moves])
 
 
 @moves_bp.route("/progress/<hostname>")
+@check_access(["admin", "user"])
 def get_move_status(hostname: str) -> Response:
-    schedule = ScheduleDao.get_active_move_by_hostname(hostname)
+    schedule = ScheduleDao.get_active_move_by_hostname(hostname, owner=_move_owner())
     if not schedule:
         return make_response(
             jsonify({"error": "Not Found", "message": f"No active move for {hostname}"}),

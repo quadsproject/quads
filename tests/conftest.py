@@ -64,11 +64,12 @@ class AuthActions(object):
         self._username = username
 
     def logout(self):
-        self._client.post(
-            "/api/v3/logout",
-            json=dict(),
-            headers=self.get_auth_header(),
-        )
+        if self._token:
+            self._client.post(
+                "/api/v3/logout",
+                json=dict(),
+                headers={"Authorization": f"Bearer {self._token}"},
+            )
         self._token = None
         self._username = ""
 
