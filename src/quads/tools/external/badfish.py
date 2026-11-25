@@ -1391,8 +1391,40 @@ class Badfish:
 
         raise BadfishException("Not able to access virtual media resource.")
 
-    async def get_virtual_media_device(self, vm_config):
-        """Resolve the virtual optical media device from a media collection."""
+    async def get_virtual_media_device(self, vm_config, prefer_inserted=False):
+        """Resolve the virtual optical media device from a media collection.
+
+        iDRAC10 exposes two optical-capable instances ("1" and "2"), so member
+        order is not enough: with prefer_inserted the member actually holding
+        media wins, falling back to the first optical member.
+        """
+        if prefer_inserted:
+            fallback = None
+            for member in vm_config:
+                try:
+                    _response = await self.get_request("%s%s" % (self.host_uri, member))
+                    raw = await _response.text("utf-8", "ignore")
+                    data = json.loads(raw.strip())
+                    if not isinstance(data, dict):
+                        raise ValueError
+                    if not self.is_optical_media(data.get("Id"), data.get("MediaTypes")):
+                        continue
+                    if str(data.get("Inserted")).lower() == "true":
+                        return member
+                    if fallback is None:
+                        fallback = member
+                except (ValueError, AttributeError, BadfishException):
+                    logger.warning("Could not parse virtual media member %s; skipping." % member)
+                    continue
+            if fallback is not None:
+                return fallback
+            # Nothing queryable: fall back to the name match so a
+            # single-member iDRAC9 eject still works when its GET fails.
+            for member in vm_config:
+                if self.is_optical_media(member.split("/")[-1]):
+                    return member
+            raise BadfishException("No virtual optical media device found.")
+
         for member in vm_config:
             if self.is_optical_media(member.split("/")[-1]):
                 return member
@@ -1530,7 +1562,7 @@ class Badfish:
             _uri = "%s%s" % (self.host_uri, vm_config["config"])
             _response = await self.patch_request(_uri, payload=_payload, headers=_headers)
         else:
-            vcd = await self.get_virtual_media_device(vm_config)
+            vcd = await self.get_virtual_media_device(vm_config, prefer_inserted=True)
             _uri = "%s%s/Actions/VirtualMedia.EjectMedia" % (self.host_uri, vcd)
             _response = await self.post_request(_uri, payload={}, headers=_headers)
             status = _response.status
@@ -1625,15 +1657,20 @@ class Badfish:
         try:
             raw = await _response.text("utf-8", "ignore")
             data = json.loads(raw.strip())
-            if _response.status == 200:
-                logger.info("Current ISO attach status: %s" % data.get("ISOAttachStatus"))
-                if data.get("ISOAttachStatus") == "Attached":
-                    return True
-            else:
-                logger.error("Command failed to get attach status of the remote mounted ISO.")
-        except ValueError:
+            status = data.get("ISOAttachStatus")
+        except (ValueError, AttributeError):
             raise BadfishException("There was something wrong trying to check remote image attach status.")
-        return False
+        if _response.status == 200 and status == "Attached":
+            logger.info("Current ISO attach status: %s" % status)
+            return True
+        if _response.status == 200 and status == "NotAttached":
+            logger.info("Current ISO attach status: %s" % status)
+            return False
+        if _response.status == 200:
+            logger.error("Unexpected remote image attach status: %s" % status)
+        else:
+            logger.error("Command failed to get attach status of the remote mounted ISO.")
+        raise BadfishException("Could not determine remote image attach status.")
 
     async def boot_remote_image(self, nfs_path):
         if not await self.check_os_deployment_support():
@@ -1677,6 +1714,12 @@ class Badfish:
     async def detach_remote_image(self):
         if not await self.check_os_deployment_support():
             return False
+        try:
+            if not await self.check_remote_image():
+                logger.info("No remote image attached; nothing to detach.")
+                return True
+        except BadfishException:
+            logger.error("Could not confirm remote image attach status; attempting detach.")
         _uri = "%s%s/Actions/DellOSDeploymentService.DetachISOImage" % (self.host_uri, self.os_deployment_resource)
         _headers = {"Content-Type": "application/json"}
         _response = await self.post_request(_uri, payload={}, headers=_headers)
