@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import time
 from typing import List, Optional
 
 from quads.config import Config
@@ -115,3 +116,24 @@ class IPMI:
         except Exception as ex:
             self.logger.error(f"Failed to set PXE boot for {self.host}: {ex}")
             return False
+
+    async def reset_mc(self) -> bool:
+        """Cold reset the BMC (mc reset cold) via async subprocess."""
+        try:
+            await self.execute(["mc", "reset", "cold"])
+            return True
+        except Exception as ex:
+            self.logger.error(f"Failed to cold-reset BMC for {self.host}: {ex}")
+            return False
+
+    async def wait_ready(self, timeout: int = 240, interval: int = 10) -> bool:
+        """Wait until the BMC answers over IPMI, up to timeout seconds."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                await self.execute(["mc", "info"])
+                return True
+            except Exception:
+                await asyncio.sleep(interval)
+        self.logger.error(f"BMC for {self.host} did not come back within {timeout}s")
+        return False

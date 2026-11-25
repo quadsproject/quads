@@ -252,3 +252,66 @@ class TestConfigureAndVerifyIpmi:
             result = await plugin._configure_and_verify_ipmi("host1", "root", "adminpass", "newpass")
 
             assert result is admin_ipmi
+
+
+class TestMoveAndRebuildBmcReset:
+    """Tests for the iDRAC cold reset step at the start of move_and_rebuild."""
+
+    async def _run_move(self, plugin, supermicro=False, reset_ok=True, ready_ok=True):
+        """Run move_and_rebuild up to the ipmi_config failure with the reset mocked."""
+        with (
+            patch("quads.plugins.builtin.release.standard.Config") as mock_cfg,
+            patch("quads.plugins.builtin.release.standard.IPMI") as mock_ipmi_class,
+            patch("quads.plugins.builtin.release.standard.is_supermicro", return_value=supermicro),
+            patch.object(plugin, "_configure_and_verify_ipmi", AsyncMock(return_value=None)),
+        ):
+            mock_cfg.__getitem__ = lambda self, key: {
+                "untouchable_hosts": [],
+                "plugins": {"badfish": {"ipmi_username": "root", "ipmi_password": "password"}},
+                "infra_location": "lab",
+            }[key]
+            mock_cfg.plugins = {"foreman": {"default_boot_order": "foreman"}}
+
+            bmc = AsyncMock()
+            bmc.reset_mc = AsyncMock(return_value=reset_ok)
+            bmc.wait_ready = AsyncMock(return_value=ready_ok)
+            mock_ipmi_class.return_value = bmc
+
+            result = await plugin.move_and_rebuild("host1", "cloud1", asyncio.Semaphore(1), rebuild=True)
+            return result, bmc, mock_ipmi_class, plugin._configure_and_verify_ipmi
+
+    @pytest.mark.asyncio
+    async def test_bmc_cold_reset_before_ipmi_config(self, plugin):
+        result, bmc, _, configure = await self._run_move(plugin)
+
+        assert result is False  # ipmi_config failure, reached after the reset
+        bmc.reset_mc.assert_awaited_once()
+        bmc.wait_ready.assert_awaited_once()
+        configure.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_reset_failure_aborts_before_ipmi_config(self, plugin):
+        result, bmc, _, configure = await self._run_move(plugin, reset_ok=False)
+
+        assert result is False
+        bmc.reset_mc.assert_awaited_once()
+        bmc.wait_ready.assert_not_awaited()
+        configure.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_ready_timeout_aborts_before_ipmi_config(self, plugin):
+        result, bmc, _, configure = await self._run_move(plugin, ready_ok=False)
+
+        assert result is False
+        bmc.reset_mc.assert_awaited_once()
+        bmc.wait_ready.assert_awaited_once()
+        configure.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_supermicro_skips_bmc_reset(self, plugin):
+        result, bmc, mock_ipmi_class, configure = await self._run_move(plugin, supermicro=True)
+
+        assert result is False
+        bmc.reset_mc.assert_not_awaited()
+        assert not mock_ipmi_class.called
+        configure.assert_awaited_once()
