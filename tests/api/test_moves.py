@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime, timedelta
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 import pytest
@@ -8,6 +9,7 @@ from quads.cli import QuadsCli
 from quads.config import DEFAULT_CONF_PATH, Config
 from quads.quads_api import QuadsApi
 from tests.config import start_date
+from tests.conftest import AuthActions
 from tests.helpers import unwrap_json
 
 prefill_settings = ["clouds, vlans, hosts, assignments, schedules"]
@@ -408,7 +410,8 @@ class TestReadMovesInvalidInput:
         | WHEN: User requests moves with a malformed date
         | THEN: API returns 400 JSON instead of a 500
         """
-        response = unwrap_json(test_client.get("/api/v3/moves/?date=bogus"))
+        auth_header = auth.get_auth_header()
+        response = unwrap_json(test_client.get("/api/v3/moves/?date=bogus", headers=auth_header))
         assert response.status_code == 400
         assert response.json["error"] == "Bad Request"
 
@@ -418,7 +421,8 @@ class TestReadMovesInvalidInput:
         | WHEN: User requests move progress with an invalid status
         | THEN: API returns 400 JSON instead of a 500
         """
-        response = unwrap_json(test_client.get("/api/v3/moves/progress/?status=bogus"))
+        auth_header = auth.get_auth_header()
+        response = unwrap_json(test_client.get("/api/v3/moves/progress/?status=bogus", headers=auth_header))
         assert response.status_code == 400
         assert response.json["error"] == "Bad Request"
         assert response.json["message"] == "Invalid status: bogus"
@@ -460,3 +464,206 @@ class TestMovesTerminatedAssignment:
 
         resp = unwrap_json(test_client.get(f"/api/v3/moves?date={query_date}", headers=auth_header))
         assert all(m["host"] != "host4.example.com" for m in resp.json)
+
+
+class TestMoveStatusScoping:
+    """Non-admin users only see moves for assignments they own (issue 768)."""
+
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_all_status_no_auth(self, test_client, auth, prefill):
+        response = unwrap_json(test_client.get("/api/v3/moves/progress/"))
+        assert response.status_code == 400
+
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_status_by_host_no_auth(self, test_client, auth, prefill):
+        response = unwrap_json(test_client.get("/api/v3/moves/progress/host2.example.com"))
+        assert response.status_code == 400
+
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_moves_no_auth(self, test_client, auth, prefill):
+        response = unwrap_json(test_client.get("/api/v3/moves"))
+        assert response.status_code == 400
+
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_moves_user_sees_only_own_pending_moves(self, test_client, auth, prefill):
+        """A regular user sees only their own scheduled moves; admin sees all."""
+        admin_header = auth.get_auth_header()
+        user_header = AuthActions(test_client).get_auth_header("regularuser@example.com")
+
+        response = unwrap_json(test_client.get("/api/v3/moves", headers=user_header))
+        assert response.status_code == 200
+        assert response.json == []
+
+        response = unwrap_json(test_client.get("/api/v3/moves", headers=admin_header))
+        assert response.status_code == 200
+
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_all_status_user_sees_only_own_moves(self, test_client, auth, prefill):
+        """A regular user with no owned assignments sees no moves."""
+        user_header = AuthActions(test_client).get_auth_header("regularuser@example.com")
+        admin_header = auth.get_auth_header()
+        test_client.post(
+            "/api/v3/moves/progress/batch",
+            json={"hostnames": ["host2.example.com", "host3.example.com"]},
+            headers=admin_header,
+        )
+        response = unwrap_json(test_client.get("/api/v3/moves/progress/", headers=user_header))
+        assert response.status_code == 200
+        assert response.json == []
+
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_status_by_host_user_foreign_move_hidden(self, test_client, auth, prefill):
+        """A regular user cannot read another owner's move by hostname."""
+        user_header = AuthActions(test_client).get_auth_header("regularuser@example.com")
+        admin_header = auth.get_auth_header()
+        test_client.post(
+            "/api/v3/moves/progress/batch",
+            json={"hostnames": ["host3.example.com"]},
+            headers=admin_header,
+        )
+        response = unwrap_json(test_client.get("/api/v3/moves/progress/host3.example.com", headers=user_header))
+        assert response.status_code == 404
+
+    @patch("quads.server.blueprints.assignments.Config.get")
+    @patch("quads.server.blueprints.moves.datetime")
+    @patch("quads.server.dao.schedule.datetime")
+    @patch("quads.server.blueprints.schedules.datetime")
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_all_status_user_sees_own_move(
+        self,
+        mock_datetime_schedules,
+        mock_datetime_moves,
+        mock_datetime_dao,
+        mock_config_get,
+        test_client,
+        auth,
+        prefill,
+    ):
+        """A regular user sees moves for their own self-scheduled hosts only."""
+        now = datetime(2080, 5, 8, 18, 40, 38)
+        mock_datetime_schedules.now.return_value = now
+        mock_datetime_moves.now.return_value = now
+        mock_datetime_dao.now.return_value = now
+        mock_config_get.side_effect = lambda key, default=None: {
+            "ssm_enable": True,
+            "ssm_user_cloud_limit": 10,
+            "spare_pool_name": "cloud01",
+            "ssm_description_prefix": "[SSM]",
+            "ssm_jira_create_ticket": False,
+        }.get(key, default)
+
+        user_header = AuthActions(test_client).get_auth_header("regularuser@example.com")
+        assignment = unwrap_json(
+            test_client.post(
+                "/api/v3/assignments/self/",
+                json={"description": "self move", "cloud": "cloud04", "ticket": "MOVE-768"},
+                headers=user_header,
+            )
+        )
+        assert assignment.status_code == 201, assignment.json
+
+        schedule = unwrap_json(
+            test_client.post(
+                "/api/v3/schedules",
+                json={"hostname": "host1.example.com", "cloud": "cloud04"},
+                headers=user_header,
+            )
+        )
+        assert schedule.status_code == 201, schedule.json
+
+        admin_header = auth.get_auth_header()
+        batch = unwrap_json(
+            test_client.post(
+                "/api/v3/moves/progress/batch",
+                json={"hostnames": ["host1.example.com", "host2.example.com"]},
+                headers=admin_header,
+            )
+        )
+        assert batch.status_code == 201
+        assert "host1.example.com" in batch.json
+
+        response = unwrap_json(test_client.get("/api/v3/moves/progress/", headers=user_header))
+        assert response.status_code == 200
+        hosts = {m["host"] for m in response.json}
+        assert hosts == {"host1.example.com"}
+
+        by_host = unwrap_json(test_client.get("/api/v3/moves/progress/host1.example.com", headers=user_header))
+        assert by_host.status_code == 200
+        assert by_host.json["host"] == "host1.example.com"
+
+        pending = unwrap_json(test_client.get("/api/v3/moves", headers=user_header))
+        assert pending.status_code == 200
+        assert {m["host"] for m in pending.json} == {"host1.example.com"}
+
+    @patch("quads.server.blueprints.assignments.Config.get")
+    @patch("quads.server.dao.schedule.datetime")
+    @patch("quads.server.blueprints.schedules.datetime")
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_all_status_user_cloud_filter(
+        self, mock_datetime_schedules, mock_datetime_dao, mock_config_get, test_client, auth, prefill
+    ):
+        """A regular user with the cloud filter still only sees their own moves."""
+        now = datetime(2080, 5, 8, 18, 40, 38)
+        mock_datetime_schedules.now.return_value = now
+        mock_datetime_dao.now.return_value = now
+        mock_config_get.side_effect = lambda key, default=None: {
+            "ssm_enable": True,
+            "ssm_user_cloud_limit": 10,
+            "spare_pool_name": "cloud01",
+            "ssm_description_prefix": "[SSM]",
+            "ssm_jira_create_ticket": False,
+        }.get(key, default)
+
+        user_header = AuthActions(test_client).get_auth_header("regularuser@example.com")
+        assignment = unwrap_json(
+            test_client.post(
+                "/api/v3/assignments/self/",
+                json={"description": "cloud filter", "cloud": "cloud05", "ticket": "MOVE-768"},
+                headers=user_header,
+            )
+        )
+        assert assignment.status_code == 201, assignment.json
+
+        schedule = unwrap_json(
+            test_client.post(
+                "/api/v3/schedules",
+                json={"hostname": "host5.example.com", "cloud": "cloud05"},
+                headers=user_header,
+            )
+        )
+        assert schedule.status_code == 201, schedule.json
+
+        admin_header = auth.get_auth_header()
+        batch = unwrap_json(
+            test_client.post(
+                "/api/v3/moves/progress/batch",
+                json={"hostnames": ["host5.example.com"]},
+                headers=admin_header,
+            )
+        )
+        assert batch.status_code == 201
+        assert "host5.example.com" in batch.json
+
+        own = unwrap_json(test_client.get("/api/v3/moves/progress/?cloud=cloud05", headers=user_header))
+        assert own.status_code == 200
+        assert {m["host"] for m in own.json} == {"host5.example.com"}
+
+        foreign = unwrap_json(test_client.get("/api/v3/moves/progress/?cloud=cloud02", headers=user_header))
+        assert foreign.status_code == 200
+        assert foreign.json == []
+
+    @pytest.mark.parametrize("prefill", prefill_settings, indirect=True)
+    def test_get_all_status_admin_sees_all_moves(self, test_client, auth, prefill):
+        admin_header = auth.get_auth_header()
+        batch = unwrap_json(
+            test_client.post(
+                "/api/v3/moves/progress/batch",
+                json={"hostnames": ["host3.example.com"]},
+                headers=admin_header,
+            )
+        )
+        assert batch.status_code == 201
+        assert "host3.example.com" in batch.json
+        response = unwrap_json(test_client.get("/api/v3/moves/progress/", headers=admin_header))
+        assert response.status_code == 200
+        assert "host3.example.com" in {m["host"] for m in response.json}
