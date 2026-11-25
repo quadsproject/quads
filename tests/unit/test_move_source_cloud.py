@@ -76,3 +76,24 @@ class TestStartMoveBatchSetsSourceCloud:
         assert schedule.move_source_cloud == "cloud03"
         assert schedule.move_status == "pending"
         assert result["host1.example.com"] == 42
+
+    @patch("quads.server.dao.schedule.ScheduleDao.safe_commit")
+    @patch("quads.server.dao.schedule.ScheduleDao.get_current_schedule")
+    @patch("quads.server.dao.schedule.HostDao.get_host")
+    def test_retry_progress_survives_batch_start(self, mock_get_host, mock_get_sched, mock_commit):
+        from quads.server.dao.schedule import ScheduleDao
+
+        host = MagicMock()
+        host.cloud.name = "cloud03"
+        mock_get_host.return_value = host
+
+        schedule = MagicMock()
+        schedule.id = 42
+        schedule.move_message = "iDRAC cold reset issued"
+        schedule.move_error = "Failed at bmc_wait"
+        mock_get_sched.return_value = [schedule]
+
+        ScheduleDao.start_move_batch(["host1.example.com"])
+
+        assert schedule.move_message == "iDRAC cold reset issued"
+        assert schedule.move_error == "Failed at bmc_wait"

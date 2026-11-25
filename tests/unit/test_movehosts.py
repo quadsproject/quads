@@ -36,6 +36,7 @@ def _run_movehosts(
     quads.get_host.return_value = MagicMock(switch_config_applied=False)
     quads.start_move_batch.return_value.json.return_value = {MOVE["host"]: 1}
     quads.get_current_schedules.return_value = [MagicMock()]
+    quads.get_schedule.return_value = MagicMock(move_message=None)
     if quads_setup:
         quads_setup(quads)
 
@@ -71,6 +72,18 @@ def _applied_true_calls(quads):
         for call in quads.update_host.call_args_list
         if len(call.args) > 1 and call.args[1].get("switch_config_applied") is True
     ]
+
+
+def test_movehosts_retry_keeps_progress_message():
+    """A retry must not clobber the persisted reset progress message."""
+    ns = _run_movehosts(
+        quads_setup=lambda q: setattr(
+            q, "get_schedule", MagicMock(return_value=MagicMock(move_message="iDRAC cold reset issued"))
+        )
+    )
+
+    for call in ns.quads.update_move_status.call_args_list:
+        assert call.args[1].get("message") != "Configuring switch"
 
 
 def test_movehosts_awaits_switch_configure():
