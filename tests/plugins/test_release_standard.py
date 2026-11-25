@@ -252,3 +252,152 @@ class TestConfigureAndVerifyIpmi:
             result = await plugin._configure_and_verify_ipmi("host1", "root", "adminpass", "newpass")
 
             assert result is admin_ipmi
+
+
+class TestMoveAndRebuildBmcReset:
+    """Tests for the iDRAC cold reset step at the start of move_and_rebuild."""
+
+    async def _run_move(
+        self,
+        plugin,
+        manufacturer="Dell Inc.",
+        ready_ok=True,
+        supermicro=False,
+        schedule_id=None,
+        schedule_move_message=None,
+    ):
+        """Run move_and_rebuild up to the ipmi_config failure with the reset mocked."""
+        order = []
+        with (
+            patch("quads.plugins.builtin.release.standard.Config") as mock_cfg,
+            patch("quads.plugins.builtin.release.standard.IPMI") as mock_ipmi_class,
+            patch(
+                "quads.plugins.builtin.release.standard.is_supermicro",
+                return_value=supermicro,
+            ),
+            patch.object(
+                plugin,
+                "_configure_and_verify_ipmi",
+                AsyncMock(return_value=None, side_effect=lambda *a, **k: order.append("configure")),
+            ),
+        ):
+            mock_cfg.__getitem__ = lambda self, key: {
+                "untouchable_hosts": [],
+                "plugins": {"badfish": {"ipmi_username": "root", "ipmi_password": "password"}},
+                "infra_location": "lab",
+            }[key]
+            mock_cfg.plugins = {"foreman": {"default_boot_order": "foreman"}}
+
+            bmc = AsyncMock()
+            bmc.get_manufacturer = AsyncMock(return_value=manufacturer)
+            bmc.reset_mc = AsyncMock(side_effect=lambda *a, **k: order.append("reset"))
+            bmc.wait_ready = AsyncMock(return_value=ready_ok)
+            mock_ipmi_class.return_value = bmc
+            if schedule_id is not None:
+                schedule = MagicMock()
+                schedule.move_message = schedule_move_message
+                plugin.quads.get_schedule = MagicMock(return_value=schedule)
+            else:
+                plugin.quads.get_schedule = MagicMock(return_value=None)
+
+            result = await plugin.move_and_rebuild(
+                "host1", "cloud1", asyncio.Semaphore(1), rebuild=True, schedule_id=schedule_id
+            )
+            return result, bmc, mock_ipmi_class, plugin._configure_and_verify_ipmi, order
+
+    @pytest.mark.asyncio
+    async def test_bmc_cold_reset_before_ipmi_config(self, plugin):
+        result, bmc, _, configure, order = await self._run_move(plugin, schedule_id=42)
+
+        assert result is False  # ipmi_config failure, reached after the reset
+        bmc.reset_mc.assert_awaited_once()
+        bmc.wait_ready.assert_awaited_once()
+        configure.assert_awaited_once()
+        assert call(42, {"status": "ipmi_config", "message": "iDRAC cold reset issued"}) in (
+            plugin.quads.update_move_status.call_args_list
+        )
+        assert call(42, {"status": "ipmi_config", "message": "iDRAC BMC ready"}) in (
+            plugin.quads.update_move_status.call_args_list
+        )
+        # the reset must run before the credential config
+        assert order == ["reset", "configure"]
+
+    @pytest.mark.asyncio
+    async def test_supermicro_skips_manufacturer_probe(self, plugin):
+        result, bmc, mock_ipmi_class, configure, order = await self._run_move(plugin, supermicro=True)
+
+        assert result is False
+        bmc.get_manufacturer.assert_not_awaited()
+        bmc.reset_mc.assert_not_awaited()
+        bmc.wait_ready.assert_not_awaited()
+        configure.assert_awaited_once()
+        assert order == ["configure"]
+
+    @pytest.mark.asyncio
+    async def test_ready_timeout_aborts_before_ipmi_config(self, plugin):
+        result, bmc, _, configure, _ = await self._run_move(plugin, ready_ok=False, schedule_id=42)
+
+        assert result is False
+        bmc.reset_mc.assert_awaited_once()
+        bmc.wait_ready.assert_awaited_once()
+        configure.assert_not_awaited()
+        assert call(42, {"status": "failed", "error_message": "Failed at bmc_wait"}) in (
+            plugin.quads.update_move_status.call_args_list
+        )
+
+    @pytest.mark.asyncio
+    async def test_non_dell_skips_bmc_reset(self, plugin):
+        result, bmc, _, configure, order = await self._run_move(plugin, manufacturer="Hewlett Packard Enterprise")
+
+        assert result is False
+        bmc.reset_mc.assert_not_awaited()
+        bmc.wait_ready.assert_not_awaited()
+        configure.assert_awaited_once()
+        assert order == ["configure"]
+
+    @pytest.mark.asyncio
+    async def test_unreachable_bmc_skips_reset(self, plugin):
+        result, bmc, _, configure, order = await self._run_move(plugin, manufacturer=None)
+
+        assert result is False
+        bmc.reset_mc.assert_not_awaited()
+        bmc.wait_ready.assert_not_awaited()
+        configure.assert_awaited_once()
+        assert order == ["configure"]
+
+    @pytest.mark.asyncio
+    async def test_reset_repeat_allowed_once_after_reset_issued(self, plugin):
+        """Retry after a run that reset but never reached a ready BMC: one more reset."""
+        result, bmc, _, configure, order = await self._run_move(
+            plugin, schedule_id=42, schedule_move_message="iDRAC cold reset issued"
+        )
+
+        assert result is False
+        bmc.reset_mc.assert_awaited_once()
+        bmc.wait_ready.assert_awaited_once()
+        configure.assert_awaited_once()
+        assert order == ["reset", "configure"]
+
+    @pytest.mark.asyncio
+    async def test_no_reset_after_bmc_ready(self, plugin):
+        """Retries after the BMC reached ready keep the BMC up for Redfish to boot."""
+        for message in ("iDRAC BMC ready", "IPMI credentials configured and verified", "Hardware prepared"):
+            result, bmc, _, configure, order = await self._run_move(
+                plugin, schedule_id=42, schedule_move_message=message
+            )
+
+            assert result is False, message
+            bmc.reset_mc.assert_not_awaited()
+            bmc.wait_ready.assert_not_awaited()
+            configure.assert_awaited_once()
+            assert order == ["configure"]
+
+    @pytest.mark.asyncio
+    async def test_no_schedule_still_resets(self, plugin):
+        """A move without a schedule id (manual/legacy path) resets unconditionally."""
+        result, bmc, _, configure, order = await self._run_move(plugin, schedule_id=None)
+
+        assert result is False
+        bmc.reset_mc.assert_awaited_once()
+        bmc.wait_ready.assert_awaited_once()
+        assert order == ["reset", "configure"]
