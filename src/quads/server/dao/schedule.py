@@ -440,8 +440,9 @@ class ScheduleDao(BaseDao):
                 continue
             schedule = schedules[0]
             schedule.move_status = "pending"
-            schedule.move_message = None
-            schedule.move_error = None
+            # Keep move_message/move_error across retries: the iDRAC cold-reset
+            # gate counts strikes in move_message, and the progress UI shows
+            # the last failure until this run updates it.
             schedule.move_source_cloud = host.cloud.name
             schedule.build_start = now
             result[hostname] = schedule.id
