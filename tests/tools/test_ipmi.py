@@ -192,3 +192,199 @@ class TestIPMI:
 
         assert result is False
         ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_get_manufacturer_dell(self, mock_execute, ipmi_instance):
+        mock_execute.return_value = (
+            "Device ID                 : 32\n"
+            "Manufacturer ID           : 674\n"
+            "Manufacturer Name         : Dell Inc.\n"
+        )
+
+        result = await ipmi_instance.get_manufacturer()
+
+        assert result == "Dell Inc."
+        mock_execute.assert_called_once_with(["mc", "info"])
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_get_manufacturer_hpe(self, mock_execute, ipmi_instance):
+        mock_execute.return_value = (
+            "Device ID                 : 19\n"
+            "Manufacturer ID           : 47196\n"
+            "Manufacturer Name         : Hewlett Packard Enterprise\n"
+        )
+
+        result = await ipmi_instance.get_manufacturer()
+
+        assert result == "Hewlett Packard Enterprise"
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_get_manufacturer_unreachable(self, mock_execute, ipmi_instance):
+        mock_execute.side_effect = RuntimeError("IPMI command failed (rc=1): Unable to establish session")
+
+        result = await ipmi_instance.get_manufacturer()
+
+        assert result is None
+        ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_reset_mc_success(self, mock_execute, ipmi_instance):
+        result = await ipmi_instance.reset_mc()
+
+        assert result is None
+        mock_execute.assert_called_once_with(["mc", "reset", "cold"])
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "execute")
+    async def test_reset_mc_error_is_best_effort(self, mock_execute, ipmi_instance):
+        """A dropped session on the completion code must not fail the move."""
+        mock_execute.side_effect = RuntimeError("IPMI command failed (rc=1): Unable to establish session")
+
+        result = await ipmi_instance.reset_mc()
+
+        assert result is None
+        ipmi_instance.logger.warning.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "redfish_ready", new_callable=AsyncMock, return_value=True)
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_wait_ready_settles_before_first_probe(self, mock_sleep, mock_execute, mock_redfish, ipmi_instance):
+        mock_execute.side_effect = ["BMC info", "BMC info"]
+
+        result = await ipmi_instance.wait_ready()
+
+        assert result is True
+        assert mock_execute.call_count == 2
+        mock_sleep.assert_any_call(10)
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "redfish_ready", new_callable=AsyncMock, return_value=True)
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_wait_ready_success_after_retry(self, mock_sleep, mock_execute, mock_redfish, ipmi_instance):
+        mock_execute.side_effect = [RuntimeError("BMC down"), "BMC info", "BMC info"]
+
+        result = await ipmi_instance.wait_ready()
+
+        assert result is True
+        assert mock_execute.call_count == 3
+        assert mock_sleep.call_count == 3
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "redfish_ready", new_callable=AsyncMock, return_value=True)
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    @patch("quads.tools.external.ipmi.time.monotonic", side_effect=[0, 0.5, 0.9, 1.0])
+    async def test_wait_ready_timeout(self, mock_monotonic, mock_sleep, mock_execute, mock_redfish, ipmi_instance):
+        mock_execute.side_effect = RuntimeError("BMC down")
+
+        result = await ipmi_instance.wait_ready(timeout=1, interval=0.5)
+
+        assert result is False
+        assert mock_execute.call_count == 2
+        assert mock_sleep.call_count == 3
+        ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "redfish_ready", new_callable=AsyncMock, return_value=True)
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    @patch("quads.tools.external.ipmi.time.monotonic", side_effect=list(range(100)))
+    async def test_wait_ready_requires_consecutive_probes(
+        self, mock_monotonic, mock_sleep, mock_execute, mock_redfish, ipmi_instance
+    ):
+        mock_execute.side_effect = ["ok", RuntimeError("flap"), "ok", "ok"]
+
+        result = await ipmi_instance.wait_ready(timeout=40, interval=10)
+
+        assert result is True
+        assert mock_execute.call_count == 4  # the success before the flap must not count
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "redfish_ready", new_callable=AsyncMock, return_value=True)
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_wait_ready_waits_for_redfish(self, mock_sleep, mock_execute, mock_redfish, ipmi_instance):
+        mock_execute.side_effect = ["BMC info", "BMC info"]
+
+        result = await ipmi_instance.wait_ready()
+
+        assert result is True
+        mock_redfish.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    @patch.object(IPMI, "redfish_ready", new_callable=AsyncMock, return_value=False)
+    @patch.object(IPMI, "execute")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_wait_ready_fails_when_redfish_never_ready(
+        self, mock_sleep, mock_execute, mock_redfish, ipmi_instance
+    ):
+        mock_execute.side_effect = ["BMC info", "BMC info"]
+
+        result = await ipmi_instance.wait_ready()
+
+        assert result is False
+        mock_redfish.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    @patch("quads.tools.external.ipmi.asyncio.open_connection")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_redfish_ready_requires_http_response(self, mock_sleep, mock_open, ipmi_instance):
+        """TCP accept alone must not pass: the listener binds while the API boots."""
+        reader = MagicMock()
+        reader.read = AsyncMock(return_value=b"")  # connection accepted, no response
+        writer = MagicMock()
+        writer.write = MagicMock()
+        writer.drain = AsyncMock()
+        writer.close = MagicMock()
+        writer.wait_closed = AsyncMock()
+        mock_open.return_value = (reader, writer)
+        with patch("quads.tools.external.ipmi.time.monotonic", side_effect=list(range(40))):
+            result = await ipmi_instance.redfish_ready(timeout=8)
+
+        assert result is False
+        ipmi_instance.logger.error.assert_called_once()
+
+    @pytest.mark.asyncio
+    @patch("quads.tools.external.ipmi.asyncio.open_connection")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_redfish_ready_closes_writer_and_retries_on_error(self, mock_sleep, mock_open, ipmi_instance):
+        reader = MagicMock()
+        reader.read = AsyncMock(return_value=b"HTTP/1.1 503 Service Unavailable\r\n")
+        writer = MagicMock()
+        writer.write = MagicMock()
+        writer.drain = AsyncMock(side_effect=RuntimeError("boom"))
+        writer.close = MagicMock()
+        writer.wait_closed = AsyncMock()
+        mock_open.return_value = (reader, writer)
+        with patch("quads.tools.external.ipmi.time.monotonic", side_effect=list(range(40))):
+            result = await ipmi_instance.redfish_ready(timeout=8)
+
+        assert result is False
+        assert mock_open.call_count > 1
+        assert writer.close.call_count == mock_open.call_count
+        assert writer.wait_closed.await_count == writer.close.call_count
+
+    @pytest.mark.asyncio
+    @patch("quads.tools.external.ipmi.asyncio.open_connection")
+    @patch("asyncio.sleep", new_callable=AsyncMock)
+    async def test_redfish_ready_accepts_any_http_status(self, mock_sleep, mock_open, ipmi_instance):
+        """401/503 included: any HTTP response means the API is answering."""
+        reader = MagicMock()
+        reader.read = AsyncMock(return_value=b"HTTP/1.1 503 Service Unavailable\r\n")
+        writer = MagicMock()
+        writer.write = MagicMock()
+        writer.drain = AsyncMock()
+        writer.close = MagicMock()
+        writer.wait_closed = AsyncMock()
+        mock_open.return_value = (reader, writer)
+        result = await ipmi_instance.redfish_ready(timeout=8)
+
+        assert result is True
+        writer.write.assert_called_once()
+        mock_open.assert_called_once_with("mgmt-test-host", 443)

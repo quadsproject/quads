@@ -2181,10 +2181,12 @@ class QuadsCli:
                         _schedule_id = schedule_ids.get(hostname)
                         if _schedule_id:
                             try:
-                                self.quads.update_move_status(
-                                    _schedule_id,
-                                    {"status": "switch_config", "message": "Configuring switch"},
-                                )
+                                _schedule = self.quads.get_schedule(_schedule_id)
+                                if not _schedule.move_message:
+                                    self.quads.update_move_status(
+                                        _schedule_id,
+                                        {"status": "switch_config", "message": "Configuring switch"},
+                                    )
                             except Exception:
                                 pass
 
