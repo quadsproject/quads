@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a7be67ff_36e3bb2f",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-25T15:17:13Z",
+      "side": 1,
+      "message": "`bmc_reset` is not a `MoveStatus` value: `PATCH moves/progress/\u003cid\u003e` validates against `Schedule.VALID_STATUSES` and returns 400 \"Invalid status: bmc_reset\", `QuadsApi.patch` raises, and `_report_progress` only logs a warning. Both new progress updates (line 151 and line 159) never land, so the reset stage is invisible in the progress view. Add `BMC_RESET` to the enum (with the PG enum migration) or reuse `ipmi_config`; threading a schedule_id through the new tests would cover this path.",
+      "revId": "603780fbffc11c80ae3a13c22c8be01e20c365b6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "323b57c5_9b863e36",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 132,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-25T15:17:13Z",
+      "side": 1,
+      "message": "`mc reset cold` can return while the previous IPMI session is still briefly alive, so the first `mc info` may succeed just before the BMC actually goes down; the credential config then hits the reset window. Consider a short settle delay before polling or requiring two consecutive successful probes. Also note the reset path has no retry while `_configure_and_verify_ipmi` retries 3 times.",
+      "revId": "603780fbffc11c80ae3a13c22c8be01e20c365b6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
