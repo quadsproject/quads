@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import time
 from typing import List, Optional
 
 from quads.config import Config
@@ -115,3 +116,50 @@ class IPMI:
         except Exception as ex:
             self.logger.error(f"Failed to set PXE boot for {self.host}: {ex}")
             return False
+
+    async def get_manufacturer(self) -> Optional[str]:
+        """Return the BMC manufacturer name, or None if unavailable."""
+        try:
+            output = await self.execute(["mc", "info"])
+        except Exception as ex:
+            self.logger.error(f"Failed to get BMC info for {self.host}: {ex}")
+            return None
+        for line in output.splitlines():
+            if "Manufacturer Name" in line:
+                return line.split(":", 1)[1].strip()
+        return None
+
+    async def reset_mc(self) -> bool:
+        """Cold reset the BMC (mc reset cold) via async subprocess.
+
+        Best-effort: a cold reset can drop the IPMI/LAN session before
+        ipmitool returns the completion code, so a nonzero exit here does
+        not mean the reset did not happen. wait_ready is the real gate.
+        """
+        try:
+            await self.execute(["mc", "reset", "cold"])
+        except Exception as ex:
+            self.logger.warning(f"mc reset cold for {self.host} returned an error, continuing: {ex}")
+        return True
+
+    async def wait_ready(self, timeout: int = 240, interval: int = 10) -> bool:
+        """Wait until the BMC answers over IPMI, up to timeout seconds.
+
+        mc reset cold is acknowledged before the BMC actually drops, so the
+        first probes can succeed in that window; settle first, then require
+        two consecutive successes to confirm the BMC is really back.
+        """
+        deadline = time.monotonic() + timeout
+        await asyncio.sleep(interval)
+        successes = 0
+        while time.monotonic() < deadline:
+            try:
+                await self.execute(["mc", "info"])
+                successes += 1
+                if successes >= 2:
+                    return True
+            except Exception:
+                successes = 0
+            await asyncio.sleep(interval)
+        self.logger.error(f"BMC for {self.host} did not come back within {timeout}s")
+        return False

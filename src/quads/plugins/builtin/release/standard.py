@@ -129,11 +129,39 @@ class StandardReleasePlugin(ReleasePlugin):
             if _assignment.boot_order:
                 boot_order = _assignment.boot_order
 
+        _is_supermicro = is_supermicro(host)
+
         # Configure and verify IPMI credentials
         config_ipmi = Config["plugins"]["badfish"]
         ipmi_username = config_ipmi["ipmi_username"]
         ipmi_password = config_ipmi["ipmi_password"]
         ipmi_new_pass = f"{Config['infra_location']}@{ticket}" if ticket else ipmi_password
+
+        # Cold-reset the iDRAC first: a stale BMC makes the Foreman boot fail
+        # until the iDRAC is rebooted, so no IPMI work before it answers.
+        # Only iDRAC (Dell) BMCs need this; the vendor is probed from the BMC
+        # itself because badfish's runtime vendor is only known after the
+        # serialized hardware init below.
+        bmc_ipmi = IPMI(host, ipmi_username, ipmi_password, logger=self.logger)
+        manufacturer = await bmc_ipmi.get_manufacturer()
+        # ipmitool <= 1.8.18 spells PEN 674 "DELL Inc" without the period
+        if manufacturer and manufacturer.lower().startswith("dell"):
+            if not await bmc_ipmi.reset_mc():
+                self._update_host_on_failure(
+                    host_obj,
+                    schedule_id=schedule_id,
+                    error_message="Failed at bmc_reset",
+                )
+                return False
+            await self._report_progress(schedule_id, "ipmi_config", "iDRAC cold reset issued")
+            if not await bmc_ipmi.wait_ready():
+                self._update_host_on_failure(
+                    host_obj,
+                    schedule_id=schedule_id,
+                    error_message="Failed at bmc_wait",
+                )
+                return False
+            await self._report_progress(schedule_id, "ipmi_config", "iDRAC BMC ready")
 
         ipmi = await self._configure_and_verify_ipmi(host, ipmi_username, ipmi_password, ipmi_new_pass, rebuild)
         if ipmi is None:
@@ -151,8 +179,6 @@ class StandardReleasePlugin(ReleasePlugin):
                 self.logger.warning(f"Failed to gate IPMI user for {host}, continuing")
             else:
                 self.logger.info(f"IPMI user gated for {host} until validation completes")
-
-        _is_supermicro = is_supermicro(host)
 
         if rebuild and target_cloud.name != host_obj.default_cloud.name:
             # Handle PDU management if configured
