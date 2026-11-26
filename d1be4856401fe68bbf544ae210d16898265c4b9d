@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "72514a56_46463b28",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1038987
+      },
+      "writtenOn": "2026-11-26T13:06:32Z",
+      "side": 1,
+      "message": "This reset+wait_ready block runs for every non-Supermicro `move_and_rebuild`, including move-only (rebuild/wipe\u003dFalse) and release-back-to-default-cloud calls. Those paths never boot via Foreman, so the stale-BMC rationale in the comment doesn\u0027t apply, yet they now get an unconditional `mc reset cold` plus up to 240s of polling and a new hard-fail gate (`Failed at bmc_reset`) on a move that previously would have succeeded. Is that intended, or should the reset be gated on `rebuild`?",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "1604a644_afb691ae",
@@ -31,6 +48,40 @@
       "writtenOn": "2026-11-25T16:10:08Z",
       "side": 1,
       "message": "`process.communicate()` has no timeout, so `reset_mc` and the `wait_ready` poll loop can overrun the advertised 240s budget (or hang the move) if `ipmitool` wedges against a half-up BMC. Consider `asyncio.wait_for` around the subprocess, e.g. 30s per command, so the reset+wait step is truly bounded.",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4cb2c01d_4d7e74cf",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1038987
+      },
+      "writtenOn": "2026-11-26T13:06:32Z",
+      "side": 1,
+      "message": "`mc reset cold` can drop the active IPMI/LAN session before ipmitool returns the completion code, so `execute` may raise on a nonzero exit even though the reset was accepted and will take effect. Consider treating the reset as best-effort (log and proceed to `wait_ready`) rather than aborting, since `wait_ready` already confirms recovery.",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "97660398_d6162443",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1038987
+      },
+      "writtenOn": "2026-11-26T13:06:32Z",
+      "side": 1,
+      "message": "Two consecutive successes (~t\u003d10s) confirm reachability but never require observing the BMC go down. If the BMC stays responsive for more than ~2 intervals (~20s) after acking `mc reset cold` before actually dropping (hardware-dependent), both probes land in the pre-drop window and the gate passes without ever seeing the BMC reset, leaving the 240s budget unused. Requiring at least one failed probe before the two successes (a down-\u003eup transition) or a short settle sleep after the reset would close this more reliably.",
       "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
