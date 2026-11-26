@@ -16,6 +16,23 @@
       "message": "Parse failures here `continue` silently. If the inserted member\u0027s GET returns non-JSON, the resolver falls back to the first optical member and can still eject the wrong instance, which is exactly the failure this change fixes. Log a warning on the `ValueError` so an odd eject is diagnosable.",
       "revId": "644a6967f2e2cedd862e3a99891f856810c505de",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa9da385_4fe3f61b",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 1541,
+      "author": {
+        "id": 1038987
+      },
+      "writtenOn": "2026-11-26T13:25:18Z",
+      "side": 1,
+      "message": "prefer_inserted\u003dTrue now GETs every member, so an iDRAC9 single-CD (.../VirtualMedia/CD) no longer resolves from the path suffix without a GET. Outcome is unchanged when the GET succeeds, but if that CD GET returns non-JSON the resolver skips it and, as the only member, raises \"No virtual optical media device found.\" instead of ejecting. Non-blocking; a warning on the ValueError (matching the PS2 note) would keep an odd eject diagnosable.",
+      "revId": "644a6967f2e2cedd862e3a99891f856810c505de",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
