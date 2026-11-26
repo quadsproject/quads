@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "be9dee3d_9cf9bfcd",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-26T18:14:14Z",
+      "side": 1,
+      "message": "Suggestion: _is_supermicro is already computed at line 132; skipping the manufacturer probe for known Supermicro hosts avoids one ipmitool round trip per move and the error-level log when their BMC is unreachable.",
+      "revId": "4d6981c714782c968e609ba0d5b62785b68a3f11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bb1365b6_218b3924",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-26T18:14:14Z",
+      "side": 1,
+      "message": "reset_mc always returns True: execute errors are logged as warnings and control falls through to return True (ipmi.py:139-143), so this branch and the \"Failed at bmc_reset\" at line 153 are unreachable. test_reset_failure_aborts_before_ipmi_config (test_release_standard.py:309) pins a path production cannot take, and the commit message\u0027s two distinguishable failure paths no longer holds, only bmc_wait can trigger. Either return False from reset_mc for genuine failures (anything beyond the dropped-session case is still a real error) or drop this branch and its test together.",
+      "revId": "4d6981c714782c968e609ba0d5b62785b68a3f11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "238ba43d_df954d31",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-26T18:14:14Z",
+      "side": 1,
+      "message": "Suggestion, carried over from the PS2 note: wait_ready probes go through execute, whose process.communicate() has no timeout (line 50), so a wedged ipmitool can overrun the 240s budget and hold the move. Consider asyncio.wait_for around each command.",
+      "revId": "4d6981c714782c968e609ba0d5b62785b68a3f11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
