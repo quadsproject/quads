@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "f32f653c_3ca9d75c",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T13:20:55Z",
+      "side": 1,
+      "message": "you\u0027re right, I missed that.  This should be Dell-only.",
+      "parentUuid": "72514a56_46463b28",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "1604a644_afb691ae",
