@@ -3,6 +3,23 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "803c77ec_fb6c57f4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T13:28:07Z",
+      "side": 1,
+      "message": "This was tested live on development QUADS btw.",
+      "revId": "bcb43dd825f521bd747cfc9e6b19094dba83ec1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "6809562b_b482cfe0",
         "filename": "src/quads/server/blueprints/moves.py",
         "patchSetId": 2
