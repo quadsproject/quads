@@ -35,6 +35,23 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "be8c0a4d_bd378e7d",
+        "filename": "tests/api/test_moves.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 1038987
+      },
+      "writtenOn": "2026-11-26T13:38:25Z",
+      "side": 1,
+      "message": "These scoping tests share a module-scoped DB (test_client/prefill/auth are scope\u003d\"module\"). The move-creating tests (test_get_all_status_user_sees_own_move, test_get_all_status_user_cloud_filter) leave regularuser-owned moves under a mocked now of 2080-05-08 that persist and still satisfy the real-time Schedule.end \u003e\u003d now filter, so `assert response.json \u003d\u003d []` here only passes while those tests run later in file order. Verified: running test_get_all_status_user_sees_own_move first makes this fail (host1\u0027s 2080 move leaks into the result), and running test_get_all_status_user_cloud_filter first makes test_get_all_status_user_sees_own_move\u0027s {host1} assertion fail (host5 leaks in). Tear down the self-scheduled assignments/moves those tests create, or scope the mock time so the rows fall outside the active window, so order never matters.",
+      "revId": "bcb43dd825f521bd747cfc9e6b19094dba83ec1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "2bfe5916_0194e52b",
