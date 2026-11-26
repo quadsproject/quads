@@ -38,6 +38,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "954b7e3f_36fcdadb",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T18:07:48Z",
+      "side": 1,
+      "message": "Fixed in PS3: the reset is now Dell-only. The vendor is probed from the BMC itself (a read-only mc info, same ipmitool path) and the reset+wait runs only when the manufacturer is Dell; Supermicro and HPE hosts, and unreachable BMCs, skip it and go straight to credential config. badfish\u0027s runtime vendor can\u0027t be used here: it is only known after the Redfish init inside the serialized hardware block below. The match is lowercased startswith(\"dell\") because ipmitool \u003c\u003d 1.8.18 (RHEL 8/9) spells PEN 674 \"DELL Inc\" without the period.",
+      "parentUuid": "72514a56_46463b28",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "1604a644_afb691ae",
         "filename": "src/quads/plugins/builtin/release/standard.py",
         "patchSetId": 2
@@ -49,6 +67,24 @@
       "writtenOn": "2026-11-25T16:10:08Z",
       "side": 1,
       "message": "A `wait_ready` timeout reports the same `Failed at bmc_reset` as a reset failure (line 156). A distinct message (e.g. `Failed at bmc_wait`) would let the move status view tell the two paths apart.",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1bd97fce_f29d0129",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T18:07:48Z",
+      "side": 1,
+      "message": "Done in PS3: a wait_ready timeout now fails the move with \"Failed at bmc_wait\" (test_ready_timeout_aborts_before_ipmi_config pins it), so the two failure paths are distinguishable in the move status view.",
+      "parentUuid": "1604a644_afb691ae",
       "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -89,6 +125,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "cfc6fbd2_c2c4ae9a",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T18:07:48Z",
+      "side": 1,
+      "message": "Done in PS3: reset_mc is now best-effort. The session drop you describe is logged as a warning and the flow proceeds to wait_ready, which is the real gate (two consecutive mc info successes after a settle interval). test_reset_mc_error_is_best_effort pins it.",
+      "parentUuid": "4cb2c01d_4d7e74cf",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "97660398_d6162443",
         "filename": "src/quads/tools/external/ipmi.py",
         "patchSetId": 2
@@ -106,6 +160,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "fca8c560_a36aca00",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T18:07:48Z",
+      "side": 1,
+      "message": "Done in PS3 with the settle variant: wait_ready now sleeps one interval before the first probe, then requires two consecutive successes. I skipped requiring an observed failure because a BMC that drops for under one 10s poll interval could be missed entirely and a require-failure-first gate would then falsely time out; the settle plus two consecutive successes bounds the pre-drop window without that risk.",
+      "parentUuid": "97660398_d6162443",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "9f318b6c_72b816d5",
         "filename": "tests/plugins/test_release_standard.py",
         "patchSetId": 2
@@ -117,6 +189,24 @@
       "writtenOn": "2026-11-25T16:10:08Z",
       "side": 1,
       "message": "This test asserts the reset ran and config ran, but not their order: moving the reset block below `_configure_and_verify_ipmi` would still pass. Collect the await order (e.g. a shared list in the AsyncMock side effects) and assert reset-before-config to match the test name.",
+      "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "60786b33_9519ca39",
+        "filename": "tests/plugins/test_release_standard.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T18:07:48Z",
+      "side": 1,
+      "message": "Done in PS3: _run_move now records the reset and the credential config into a shared order list and test_bmc_cold_reset_before_ipmi_config asserts [\"reset\", \"configure\"]. Verified by mutation: moving wait_ready or the reset below _configure_and_verify_ipmi fails the shipped tests.",
+      "parentUuid": "9f318b6c_72b816d5",
       "revId": "d1be4856401fe68bbf544ae210d16898265c4b9d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
