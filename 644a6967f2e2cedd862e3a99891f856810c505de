@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "59db799b_e6cdcd60",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 1392,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T16:18:39Z",
+      "side": 1,
+      "message": "Done in PS3: the except ValueError now logs logger.warning(\"Could not parse virtual media member %s; skipping.\" % member) before the continue, matching the file\u0027s %-formatting convention. A new test (test_unmount_warns_on_unparseable_member) asserts the warning fires and the resolver still returns the inserted optical member when another member\u0027s GET returns non-JSON.",
+      "parentUuid": "3c251b7c_4c74b97a",
+      "revId": "644a6967f2e2cedd862e3a99891f856810c505de",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "aa9da385_4fe3f61b",
         "filename": "src/quads/tools/external/badfish.py",
         "patchSetId": 2
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-26T13:25:18Z",
       "side": 1,
       "message": "prefer_inserted\u003dTrue now GETs every member, so an iDRAC9 single-CD (.../VirtualMedia/CD) no longer resolves from the path suffix without a GET. Outcome is unchanged when the GET succeeds, but if that CD GET returns non-JSON the resolver skips it and, as the only member, raises \"No virtual optical media device found.\" instead of ejecting. Non-blocking; a warning on the ValueError (matching the PS2 note) would keep an odd eject diagnosable.",
+      "revId": "644a6967f2e2cedd862e3a99891f856810c505de",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "94884bdc_f717cde1",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 1541,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-26T16:18:39Z",
+      "side": 1,
+      "message": "Done in PS3: the same logger.warning on the ValueError covers this path, so a single-CD iDRAC9 whose only member GET returns non-JSON now logs why it was skipped before raising \"No virtual optical media device found.\". The new test_unmount_warns_on_unparseable_member pins the warning + fallback-to-inserted-member behavior.",
+      "parentUuid": "aa9da385_4fe3f61b",
       "revId": "644a6967f2e2cedd862e3a99891f856810c505de",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
