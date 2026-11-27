@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3cd5bf86_a2dc2bcb",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T14:19:22Z",
+      "side": 1,
+      "message": "Note: the only caller (cli move) runs start_move_batch first, resetting move_message to None (src/quads/server/dao/schedule.py:443), and the switch phase then writes Configuring switch (src/quads/cli/cli.py:2186). Entry is always None or Configuring switch, so the issued/exhausted legs are unreachable in production and the reset fires on every move command. Confirm intended?",
+      "revId": "31c923ac9f8fa92adcfd54887c8da3247aa65b7d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74ccde2d_b35ae407",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 156,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T14:19:22Z",
+      "side": 1,
+      "message": "Plain HTTP to 443: iDRAC documents 443 as HTTPS with HTTP on 80 redirecting to it. If the web server only speaks TLS here, data never starts with HTTP/ and wait_ready burns the full timeout, failing every Dell move at bmc_wait. Confirmed against real hardware? Otherwise consider :80 or an ssl wrap.",
+      "revId": "31c923ac9f8fa92adcfd54887c8da3247aa65b7d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
