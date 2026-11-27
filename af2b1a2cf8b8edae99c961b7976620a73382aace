@@ -51,6 +51,24 @@
       "message": "Suggestion: the redfish_ready tests only cover the success and no-response paths. The new error cleanup (exception after writer is assigned, close and wait_closed in finally, retry) has no coverage. Add a case where drain or read raises and assert writer.close/wait_closed ran and the loop retries.",
       "revId": "af2b1a2cf8b8edae99c961b7976620a73382aace",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a82e4cb0_d00efe7e",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T18:31:54Z",
+      "side": 1,
+      "message": "Added in PS9: test_redfish_ready_closes_writer_and_retries_on_error pins close/wait_closed in finally and the retry when drain raises.",
+      "parentUuid": "106e9734_db365018",
+      "revId": "af2b1a2cf8b8edae99c961b7976620a73382aace",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
