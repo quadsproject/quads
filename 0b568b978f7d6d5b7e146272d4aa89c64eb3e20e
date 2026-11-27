@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8e91596b_4a5aa0c5",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 1411,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T15:11:18Z",
+      "side": 1,
+      "message": "A parseable non-member payload (a 404 Redfish error object is valid JSON with no Id/MediaTypes) is skipped with no warning, so the new logging only covers unparseable bodies. iDRAC emits parseable error objects for bad member URIs (the test router\u0027s 404 default). Consider warning when _response.status !\u003d 200 or Id/MediaTypes are absent.",
+      "revId": "0b568b978f7d6d5b7e146272d4aa89c64eb3e20e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5ecf1f60_36cf011f",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 1418,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T15:11:18Z",
+      "side": 1,
+      "message": "The scan can still abort the eject. If the member query for the only optical member fails (get_request raises BadfishException on any transport/auth error, badfish.py:129), warn-and-skip leaves fallback None and this raise fires before any EjectMedia POST. On iDRAC9 the collection is a single .../VirtualMedia/CD member, and the parent name-based path ejected it with zero member GETs, so a transient BMC timeout turns a previously working unmount into \"No virtual optical media device found.\". A non-dict member body (null/[]) also escapes the (ValueError, BadfishException) at 1408 as AttributeError at 1411 and hits the same abort, the exact gap PS7 closed in check_remote_image (1654). Suggest: when nothing is inserted, fall back to the existing name-based optical lookup before raising, and guard the member data with isinstance(data, dict).",
+      "revId": "0b568b978f7d6d5b7e146272d4aa89c64eb3e20e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5ac1b57b_edb23355",
+        "filename": "tests/unit/test_badfish_idrac10.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T15:11:18Z",
+      "side": 1,
+      "message": "All-optical collection: \"first optical member\" is indistinguishable from \"first member\", so a buggy return vm_config[0] would pass. Prepend a non-optical member (e.g. RemovableDisk) so the fallback must skip it.",
+      "revId": "0b568b978f7d6d5b7e146272d4aa89c64eb3e20e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
