@@ -18,6 +18,23 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a0a59760_93a2782c",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T09:19:44Z",
+      "side": 1,
+      "message": "Done in PS4: known Supermicro hosts now skip the manufacturer probe entirely (None if _is_supermicro else await get_manufacturer()), saving the round trip and the unreachable-BMC error log. test_supermicro_skips_manufacturer_probe pins it.",
+      "revId": "4d6981c714782c968e609ba0d5b62785b68a3f11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bb1365b6_218b3924",
@@ -37,6 +54,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "1fc54214_5b15a30d",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T09:19:44Z",
+      "side": 1,
+      "message": "You\u0027re right, taken with option 2: reset_mc is now fire-and-report (returns None, logs a warning on error), the dead branch and test_reset_failure_aborts_before_ipmi_config are gone, and the commit message no longer claims two distinguishable reset-side failure paths - wait_ready is the sole gate. I didn\u0027t take option 1 because the dropped-session success and the dead-BMC failure produce the same ipmitool error (\"Unable to establish session\") right after get_manufacturer succeeded, so returning False would hard-fail good resets.",
+      "parentUuid": "bb1365b6_218b3924",
+      "revId": "4d6981c714782c968e609ba0d5b62785b68a3f11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "238ba43d_df954d31",
         "filename": "src/quads/tools/external/ipmi.py",
         "patchSetId": 3
@@ -48,6 +83,23 @@
       "writtenOn": "2026-11-26T18:14:14Z",
       "side": 1,
       "message": "Suggestion, carried over from the PS2 note: wait_ready probes go through execute, whose process.communicate() has no timeout (line 50), so a wedged ipmitool can overrun the 240s budget and hold the move. Consider asyncio.wait_for around each command.",
+      "revId": "4d6981c714782c968e609ba0d5b62785b68a3f11",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bebac517_9bc40d0f",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T09:19:44Z",
+      "side": 1,
+      "message": "Agreed, leaving as a follow-up: ipmitool\u0027s own session timeout and retry bound each command in practice, and wrapping every execute in asyncio.wait_for would change the shared path used by all IPMI operations (enable_user, configure_user, verify_credentials, pxe_persistent), so I\u0027d rather take that as its own change if a wedged ipmitool is ever observed.",
       "revId": "4d6981c714782c968e609ba0d5b62785b68a3f11",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
