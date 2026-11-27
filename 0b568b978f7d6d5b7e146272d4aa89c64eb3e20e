@@ -37,6 +37,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "35e90588_5b0163f1",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 1418,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T15:17:55Z",
+      "side": 1,
+      "message": "Both fixed in PS9: the resolver now falls back to the name-based match when no member could be queried, so a single-member iDRAC9 eject survives a transient GET failure (new test test_unmount_falls_back_to_named_optical_on_query_error), and non-dict member bodies are skipped with the same warning (new test test_unmount_skips_non_dict_member_body).",
+      "parentUuid": "5ecf1f60_36cf011f",
+      "revId": "0b568b978f7d6d5b7e146272d4aa89c64eb3e20e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "5ac1b57b_edb23355",
         "filename": "tests/unit/test_badfish_idrac10.py",
         "patchSetId": 8
