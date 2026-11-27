@@ -16,6 +16,24 @@
       "message": "This test also passes with the production fix reverted (verified by reverting moves.py and schedule.py and rerunning: the other 6 scoping tests fail, this one does not), so it does not gate the owner-scoping behavior. The batch only starts host5 in cloud05 and cloud02 has no active move, so both the self-view and the cloud02 empty-view assertions hold on unpatched code. Suggest batching a second host in cloud05 as admin and asserting the user result only contains host5.",
       "revId": "a163c5e1d3fb8ea1e98c620918a157e018ee10ec",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8799d751_f2dadb9e",
+        "filename": "tests/api/test_moves.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 578,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T19:24:51Z",
+      "side": 1,
+      "message": "Fixed in PS3 (same as the PS2 comment): the cloud-filter test now creates an admin-owned move (host4 -\u003e cloud04) and asserts the user\u0027s cloud04 view is empty; verified it fails with the owner filter removed.",
+      "parentUuid": "9a968005_ed6c8b15",
+      "revId": "a163c5e1d3fb8ea1e98c620918a157e018ee10ec",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
