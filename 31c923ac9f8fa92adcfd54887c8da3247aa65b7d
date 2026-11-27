@@ -33,6 +33,24 @@
       "message": "Plain HTTP to 443: iDRAC documents 443 as HTTPS with HTTP on 80 redirecting to it. If the web server only speaks TLS here, data never starts with HTTP/ and wait_ready burns the full timeout, failing every Dell move at bmc_wait. Confirmed against real hardware? Otherwise consider :80 or an ssl wrap.",
       "revId": "31c923ac9f8fa92adcfd54887c8da3247aa65b7d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d37a43f7_615e3f05",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 156,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T15:18:16Z",
+      "side": 1,
+      "message": "Confirmed on real hardware: two runs against the R640 iDRAC9 after an mc reset cold both logged \u0027iDRAC BMC ready (ipmi + redfish)\u0027 (14:54:35 and 15:04 UTC) and the moves completed; the plaintext GET on 443 is answered with an HTTP status line by this BMC. Keeping the probe as-is; noted for iDRAC10 where firmware might differ.",
+      "parentUuid": "74ccde2d_b35ae407",
+      "revId": "31c923ac9f8fa92adcfd54887c8da3247aa65b7d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
