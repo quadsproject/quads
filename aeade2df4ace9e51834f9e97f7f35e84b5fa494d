@@ -16,6 +16,24 @@
       "message": "check_remote_image() also returns False when the GetAttachStatus POST fails (non-200) or the payload is unexpected, so this early return reports success for a failed status query too. A transient query error while an ISO is still attached now skips the detach silently and cleanup_virtual_media() logs no warning. Consider returning False, or raising, unless the response is 200 with ISOAttachStatus \"NotAttached\".",
       "revId": "aeade2df4ace9e51834f9e97f7f35e84b5fa494d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "765668ad_6dfce443",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 1705,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T14:33:42Z",
+      "side": 1,
+      "message": "Fixed in PS6: a failed or unexpected GetAttachStatus response now raises instead of being treated as nothing-attached. Only a confirmed 200/NotAttached returns success, so cleanup_virtual_media logs its warning on a real query failure instead of skipping silently. New test test_detach_remote_image_fails_on_attach_query_error pins non-200, unexpected-status and missing-status payloads.",
+      "parentUuid": "2fce1ba4_6dca226e",
+      "revId": "aeade2df4ace9e51834f9e97f7f35e84b5fa494d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
