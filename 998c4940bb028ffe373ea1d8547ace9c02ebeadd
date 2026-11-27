@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5970f649_948f25c1",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T11:38:28Z",
+      "side": 1,
+      "message": "Unguarded new API call: a deleted schedule makes GET /schedules/\u003cid\u003e return 400, which QuadsApi.get raises as APIBadRequest (quads_api.py:60-65); it would propagate out of move_and_rebuild without _update_host_on_failure. Every other new API interaction in this block swallows exceptions; wrap this in try/except and fall back to reset allowed.",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "48c11129_599cfbbc",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T11:38:28Z",
+      "side": 1,
+      "message": "The CLI writes {{\"status\": \"switch_config\", \"message\": \"Configuring switch\"}} to the schedule (cli.py:2186) after start_move_batch and before any move task runs (tasks run at cli.py:2281), so at move time move_message is \"Configuring switch\": _reset_allowed is False for every non-omit host with a schedule id and the reset never runs in the standard flow. PS4 reset unconditionally, so this regresses the feature to a no-op unless the host is in omit_network_move or has no schedule id. The tests mock get_schedule with None/ready states the CLI flow never produces, so they cannot catch this. Consider gating on state the CLI does not overwrite (a move_status/dedicated counter), or evaluating the reset before the switch_config PATCH.",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "393fd331_dc77cc5f",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T11:38:28Z",
+      "side": 1,
+      "message": "The \"at most twice\" cap is not implemented. After a bmc_wait failure move_message stays \"iDRAC cold reset issued\" (_update_host_on_failure only sets status/error_message), so every further retry is allowed again with no terminal state after the second reset; verified by running the real plugin with a mock that persists move_message: 3 failed retries on one schedule row produced 3 cold resets. Separately, start_move_batch nulls move_message (schedule.py:443) at the top of every movehosts run, so on the omit/no-schedule paths (where the gate passes) retried moves reset every cycle regardless of prior state, which is the PS4 failure mode this was meant to stop. Add a state reachable only after the second reset (e.g. \"iDRAC cold reset exhausted\") and a third-retry test.",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6c3e6cde_525d6682",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T11:38:28Z",
+      "side": 1,
+      "message": "TCP accept on 443 is weaker than what badfish needs: the HTTPS listener can be bound while the Redfish API is still booting, and badfish does a single-attempt GET /redfish/v1 with no retry (badfish.py:118-134), so this gate can pass while the first badfish call still fails. An HTTP probe (any response, 401/503 included) matches the failure mode it is gating.",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f8dcdc4_16bbf74c",
+        "filename": "tests/plugins/test_release_standard.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 369,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T11:38:28Z",
+      "side": 1,
+      "message": "The mocked message states (None, \"iDRAC cold reset issued\", \"iDRAC BMC ready\", ...) are not what the CLI produces before a move: add cases for move_message\u003d\"Configuring switch\" and a third failed bmc_wait retry, both of which expose the two issues above.",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
