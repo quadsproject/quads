@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "72b0e0a8_28b195b8",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 2185,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T15:33:15Z",
+      "side": 1,
+      "message": "Suggestion: only the retry leg is pinned. No test asserts the first-attempt write of Configuring switch when move_message is None, so a refactor that drops the write entirely would still pass. Assert the write happens with move_message None too.",
+      "revId": "af2b1a2cf8b8edae99c961b7976620a73382aace",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "106e9734_db365018",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T15:33:15Z",
+      "side": 1,
+      "message": "Suggestion: the redfish_ready tests only cover the success and no-response paths. The new error cleanup (exception after writer is assigned, close and wait_closed in finally, retry) has no coverage. Add a case where drain or read raises and assert writer.close/wait_closed ran and the loop retries.",
+      "revId": "af2b1a2cf8b8edae99c961b7976620a73382aace",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
