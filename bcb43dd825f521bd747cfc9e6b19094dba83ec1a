@@ -35,6 +35,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "37623825_b6c84429",
+        "filename": "src/quads/server/blueprints/moves.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T19:24:49Z",
+      "side": 1,
+      "message": "Fixed in PS3: added BearerAuth to the three GET paths in swagger.yaml and updated the curl examples + notes in docs/quads-api.md and docs/quads-self-schedule.md (auth header, and the now-false \u0027do not require authentication\u0027 note was corrected).",
+      "parentUuid": "6809562b_b482cfe0",
+      "revId": "bcb43dd825f521bd747cfc9e6b19094dba83ec1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "be8c0a4d_bd378e7d",
@@ -54,6 +72,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "6eaf72eb_91241b26",
+        "filename": "tests/api/test_moves.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T19:24:49Z",
+      "side": 1,
+      "message": "Fixed in PS3: both mock-time tests now delete their created schedule then assignment in a finally block (admin deletes). Verified both order permutations pass: sees_own_move -\u003e sees_only_own_moves and cloud_filter -\u003e sees_own_move.",
+      "parentUuid": "be8c0a4d_bd378e7d",
+      "revId": "bcb43dd825f521bd747cfc9e6b19094dba83ec1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "2bfe5916_0194e52b",
         "filename": "tests/api/test_moves.py",
         "patchSetId": 2
@@ -65,6 +101,24 @@
       "writtenOn": "2026-11-25T20:37:15Z",
       "side": 1,
       "message": "Still not gating owner scoping: re-ran this patchset with only the owner filter removed from moves.py and this test still passes (4 of the 9 scoping tests fail, this one does not). Only host5 is batched in cloud05 and cloud02 has no active move, so both assertions hold on unscoped code. Batch a second host in cloud05 owned by a different user and assert the user result contains only host5.",
+      "revId": "bcb43dd825f521bd747cfc9e6b19094dba83ec1a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c5ca3a7f_a56af4bd",
+        "filename": "tests/api/test_moves.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 602,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T19:24:49Z",
+      "side": 1,
+      "message": "Fixed in PS3: an admin-owned self-schedule move (host4 -\u003e cloud04) is now created and batched alongside host5, and the user\u0027s cloud04 view is asserted empty (plus admin view contains host4). Verified this fails on unscoped code.",
+      "parentUuid": "2bfe5916_0194e52b",
       "revId": "bcb43dd825f521bd747cfc9e6b19094dba83ec1a",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
