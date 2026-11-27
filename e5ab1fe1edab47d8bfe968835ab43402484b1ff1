@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b714133_6447a75c",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T09:20:28Z",
+      "side": 1,
+      "message": "Suggestion: every execute error is swallowed the same way, but the expected case is only the dropped session. If mc reset cold fails for another reason (privilege, BMC busy), wait_ready still sees a responsive BMC and the move proceeds without a reset ever happening; the stale-BMC failure this change targets can then return silently. Consider logging non-session failures at error level (or reporting progress) while still continuing, so a reset that truly did not happen is visible.",
+      "revId": "e5ab1fe1edab47d8bfe968835ab43402484b1ff1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6ac6ba48_35a20499",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 156,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T09:20:28Z",
+      "side": 1,
+      "message": "Suggestion, carried over from the PS2/PS3 note: these probes go through execute (ipmi.py:50), whose process.communicate() has no timeout, so a wedged ipmitool overruns the 240s budget and can hold the move indefinitely. Consider asyncio.wait_for around each command, e.g. 30s per probe.",
+      "revId": "e5ab1fe1edab47d8bfe968835ab43402484b1ff1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
