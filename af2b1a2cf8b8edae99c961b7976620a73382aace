@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "f2d6578b_426a7f90",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 2185,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T18:31:52Z",
+      "side": 1,
+      "message": "Added in PS9: test_movehosts_writes_switch_config_message_on_first_attempt pins the Configuring switch write for a fresh move.",
+      "parentUuid": "72b0e0a8_28b195b8",
+      "revId": "af2b1a2cf8b8edae99c961b7976620a73382aace",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "106e9734_db365018",
         "filename": "src/quads/tools/external/ipmi.py",
         "patchSetId": 8
