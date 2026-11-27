@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "43571b10_62dfad6c",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 1410,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T15:33:16Z",
+      "side": 1,
+      "message": "Suggestion (carried over): a 404 Redfish error object parses as a dict with no Id/MediaTypes, so it still hits the silent continue; only non-dict or unparseable bodies get the warning. get_request returns non-200 bodies untouched, so check _response.status !\u003d 200 (or missing Id) here to warn on that path too.",
+      "revId": "a72ae8bef0a7c570963ff8ec0153925dd9240b0c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b017a5ce_fff39835",
+        "filename": "tests/unit/test_badfish_idrac10.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T15:33:16Z",
+      "side": 1,
+      "message": "Suggestion (carried over): both members are optical, so a buggy return vm_config[0] would still pass this test. Prepend a non-optical member (e.g. RemovableDisk) that the fallback must skip.",
+      "revId": "a72ae8bef0a7c570963ff8ec0153925dd9240b0c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
