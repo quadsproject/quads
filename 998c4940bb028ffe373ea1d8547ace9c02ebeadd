@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "94e4f8eb_772e74ae",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T13:59:14Z",
+      "side": 1,
+      "message": "Done in PS7: the get_schedule call is wrapped in try/except; a deleted schedule (or any API failure) logs a warning and falls back to reset-allowed, matching the reset-allowed default the block already used for missing schedules.",
+      "parentUuid": "5970f649_948f25c1",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "48c11129_599cfbbc",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-27T11:38:28Z",
       "side": 1,
       "message": "The CLI writes {{\"status\": \"switch_config\", \"message\": \"Configuring switch\"}} to the schedule (cli.py:2186) after start_move_batch and before any move task runs (tasks run at cli.py:2281), so at move time move_message is \"Configuring switch\": _reset_allowed is False for every non-omit host with a schedule id and the reset never runs in the standard flow. PS4 reset unconditionally, so this regresses the feature to a no-op unless the host is in omit_network_move or has no schedule id. The tests mock get_schedule with None/ready states the CLI flow never produces, so they cannot catch this. Consider gating on state the CLI does not overwrite (a move_status/dedicated counter), or evaluating the reset before the switch_config PATCH.",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6e8b3c01_865f484f",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T13:59:14Z",
+      "side": 1,
+      "message": "Valid catch, thank you - verified in cli.py:2185-2191. PS7 adds \"Configuring switch\" to the allowed messages, so the first attempt of a normal SSM move resets again (test_reset_on_cli_configuring_switch_message pins the CLI-produced state). On the gating alternative: move_message is what the mover itself wrote on the previous attempt, which is the signal we need (did the last attempt already reset, and did it reach a ready BMC); move_status is overwritten by the CLI every run (pending -\u003e switch_config) and carries no reset history. The no-schedule/omit path keeps its unconditional reset: there is no schedule row to count strikes on without a schema change, which the operator explicitly ruled out for this change; the looping failure mode (SSM retries) is fully capped.",
+      "parentUuid": "48c11129_599cfbbc",
       "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -54,6 +90,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "44464030_87e9f1ed",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T13:59:14Z",
+      "side": 1,
+      "message": "Both valid. (1) Terminal state: after the second reset the mover now writes \"iDRAC cold reset exhausted\", and that message blocks all further resets (test_no_reset_after_exhausted); the write happens after the reset itself so a bmc_wait failure on the second attempt still leaves the exhausted state in place. (2) The None-message tests could not see the CLI overwrite: fixed by testing the real CLI-written states (\"Configuring switch\" first attempt, \"iDRAC cold reset issued\" retry, \"iDRAC cold reset exhausted\" third). The omit/no-schedule path keeps resetting every cycle deliberately: no schedule row means no per-move state without a schema change (operator ruled that out); the SSM loop this was built to stop is capped at two.",
+      "parentUuid": "393fd331_dc77cc5f",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "6c3e6cde_525d6682",
         "filename": "src/quads/tools/external/ipmi.py",
         "patchSetId": 6
@@ -71,6 +125,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "d53df2d4_7e378a3c",
+        "filename": "src/quads/tools/external/ipmi.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T13:59:14Z",
+      "side": 1,
+      "message": "Agreed, done in PS7: redfish_ready now sends a minimal GET /redfish/v1 over the connection and requires an HTTP response (any status, 401/503 included); a TCP accept alone no longer passes. This matches the badfish failure mode it gates.",
+      "parentUuid": "6c3e6cde_525d6682",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "8f8dcdc4_16bbf74c",
         "filename": "tests/plugins/test_release_standard.py",
         "patchSetId": 6
@@ -82,6 +154,24 @@
       "writtenOn": "2026-11-27T11:38:28Z",
       "side": 1,
       "message": "The mocked message states (None, \"iDRAC cold reset issued\", \"iDRAC BMC ready\", ...) are not what the CLI produces before a move: add cases for move_message\u003d\"Configuring switch\" and a third failed bmc_wait retry, both of which expose the two issues above.",
+      "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "567fdb97_ddbb3063",
+        "filename": "tests/plugins/test_release_standard.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 369,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-27T13:59:14Z",
+      "side": 1,
+      "message": "Done in PS7: test_reset_on_cli_configuring_switch_message covers the message the CLI actually writes before a move, and test_no_reset_after_exhausted covers the third-retry-blocked case exposing the missing terminal state.",
+      "parentUuid": "8f8dcdc4_16bbf74c",
       "revId": "998c4940bb028ffe373ea1d8547ace9c02ebeadd",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
