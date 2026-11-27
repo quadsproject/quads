@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb1aeab8_73b804a1",
+        "filename": "tests/api/test_moves.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 660,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-27T19:31:46Z",
+      "side": 1,
+      "message": "The admin assignment/schedule (lines 642-658) are created before the try: if an assert between creation and the try fails, the finally never runs and those rows stay in the module-scoped DB for later tests in this module. Move the creates inside the try (or clean up in a fixture) so the finally covers every failure point.",
+      "revId": "0994e2d01c3816f2d172fb76aca02a9a66a761b5",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
