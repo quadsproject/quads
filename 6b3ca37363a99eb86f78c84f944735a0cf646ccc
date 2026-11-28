@@ -18,6 +18,23 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "b7c02b8b_7697539b",
+        "filename": "src/quads/tools/external/foreman.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 449,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-28T08:45:02Z",
+      "side": 1,
+      "message": "Follow-up, not a gate: this re-fetches host_id that prepare_host_provisioning already resolved at :646 (one extra GET /hosts?search\u003d... per provisioning). Keeping host_name matches the signature convention of every sibling here (put_parameter, set_host_parameter, mark_for_build all re-resolve by name) and keeps rebuild_tftp_config independently callable, so this is fine to keep; a host_id parameter would trade the round trip for a wider signature. If you ever want the round trip back, passing it in is a small follow-up.",
+      "revId": "6b3ca37363a99eb86f78c84f944735a0cf646ccc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "0b4a1c45_959ecb4e",
@@ -31,6 +48,40 @@
       "writtenOn": "2026-11-02T20:31:59Z",
       "side": 1,
       "message": "204 is in the success set at line 466, but this json() call runs unconditionally inside the try: a 204 with an empty body raises ContentTypeError and returns False before the status check. Either drop 204 or only parse when a body is expected.",
+      "revId": "6b3ca37363a99eb86f78c84f944735a0cf646ccc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc7e281f_e770ee5c",
+        "filename": "src/quads/tools/external/foreman.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 461,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-28T08:45:02Z",
+      "side": 1,
+      "message": "Follow-up, not a gate: upstream rebuild_config never returns 204 (200 :ok with a JSON body, or 422 with a JSON body), so the 204 entry at :466 is unreachable - but if it ever did occur with an empty body, this unconditional json() raises ContentTypeError and returns False before the status check, contradicting the 204-as-success claim. The same shape is pre-existing file-wide (put_host_parameter, put_elements, put_parameters), so: either drop 204 from the list here, or fix the parse-then-check order class-wide in a separate cleanup. Unrelated nit while here: on a real 422 the parsed body (\"Configuration rebuild failed for: ...\") is discarded - logging it alongside the HTTP code would save an operator a trip to Foreman\u0027s production.log.",
+      "revId": "6b3ca37363a99eb86f78c84f944735a0cf646ccc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f28aaa26_83c6cf5d",
+        "filename": "tests/tools/test_foreman.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 930,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-28T08:45:02Z",
+      "side": 1,
+      "message": "Coverage follow-up, not a gate: both happy paths mock rebuild_tftp_config\u003dTrue (:859, :930) and assert awaited-once; nothing drives a False rebuild through prepare_host_provisioning. The wiring is correct (results.append at foreman.py:651, the loop at :653-656 returns False on any falsy entry, the only return True sits after the loop), and the A/B run proves the call itself is gated - but a third test with rebuild_tftp_config \u003d AsyncMock(return_value\u003dFalse) asserting prepare_host_provisioning returns False would lock that wiring in. Same one-liner shape as the existing tests.",
       "revId": "6b3ca37363a99eb86f78c84f944735a0cf646ccc",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
