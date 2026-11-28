@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "526aa93b_bb46ff1a",
+        "filename": "src/quads/tools/external/foreman.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 461,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-28T09:23:43Z",
+      "side": 1,
+      "message": "Carried suggestion (PS2): response.json() is awaited before the status check, so a 204 with an empty body would raise and return False before line 466 sees the status. Upstream rebuild_config returns only 200/422, so this matches the pre-existing file-wide pattern; a class-wide cleanup is the right home.",
+      "revId": "36bf69cfaee4d109dfc56d09ce0373312f95f05c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6428aaee_72e5339d",
+        "filename": "src/quads/tools/external/foreman.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 650,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-28T09:23:43Z",
+      "side": 1,
+      "message": "Carried suggestion (PS2): no test asserts that a failed rebuild_tftp_config makes prepare_host_provisioning return False; both happy-path tests mock it True (test_foreman.py:859, 930). A return_value\u003dFalse case would gate the fail-closed wiring in the results loop.",
+      "revId": "36bf69cfaee4d109dfc56d09ce0373312f95f05c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
