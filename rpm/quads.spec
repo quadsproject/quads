@@ -15,7 +15,7 @@
 %define name quads-dev
 %define reponame quads
 %define branch development
-%define version 3.0.4
+%define version 3.0.6
 %define build_timestamp %{lua: print(os.date("%Y%m%d"))}
 
 Summary: Automated future scheduling, documentation, end-to-end provisioning and assignment of servers and networks.
@@ -297,6 +297,11 @@ fi;
 find /opt/quads/ | grep -E "(/__pycache__$|\.pyc$|\.pyo$)" | xargs rm -rf
 
 %changelog
+
+* Sun Nov 29 2026 Will Foster <wfoster@redhat.com>
+* release 3.0.6
+* maintenance/hardening release
+* several core validation fixes
 
 * Mon Nov 02 2026 Will Foster <wfoster@redhat.com>
 * release 3.0.4
