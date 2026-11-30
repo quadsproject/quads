@@ -90,6 +90,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "47332bb0_43819105",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T18:37:58Z",
+      "side": 1,
+      "message": "Fixed in PS2: the accepted-reset settle sleep is now the sleep_reset_delay class attribute (badfish.py:49), following bios_job_poll_delay/clear_pending_retry_delay; the fixture sets it to 0. 22 tests in 0.73s.",
+      "parentUuid": "446ff3ca_60288dfa",
+      "revId": "789fc7536194a20544405615911f5b02bf40b6fc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "921e05c7_ff93b3cf",
         "filename": "tests/unit/test_badfish_power.py",
         "patchSetId": 1
