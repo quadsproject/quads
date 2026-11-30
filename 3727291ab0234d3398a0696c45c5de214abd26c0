@@ -121,6 +121,24 @@
       "message": "No test covers set_power_state raising when send_reset reports a refused action (409), though the round-1 note promises it; deleting the raise leaves the suite green (mutation-verified). Add a 409 case asserting BadfishException.",
       "revId": "3727291ab0234d3398a0696c45c5de214abd26c0",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e801aed2_1f3333fc",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 194,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T21:00:11Z",
+      "side": 1,
+      "message": "Fixed in PS5: test_refused_off_raises and test_refused_on_raises assert BadfishException on a 409 send_reset.",
+      "parentUuid": "f82a9c54_2ff86970",
+      "revId": "3727291ab0234d3398a0696c45c5de214abd26c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
