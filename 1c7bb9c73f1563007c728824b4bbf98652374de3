@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "462a3c15_d2a1d1f9",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T03:36:28Z",
+      "side": 1,
+      "message": "Still open from PS1 (no code change in PS2): the gate trusts schedule_id, but cli.py:2173-2177 swallows a failed start_move_batch (500/400 raise, a 404 error body lands as the schedule_ids dict), and a schedule ending between get_moves and the batch skips the row while wipe stays True from the assignment. Either way move_and_rebuild runs at cli.py:2253 with schedule_id\u003dNone: a Dell wipe move then Foreman-boots at standard.py:209 with no cold reset and nothing strike-counted. Consider aborting wipe moves without a schedule row, or failing loudly at the call site.",
+      "revId": "1c7bb9c73f1563007c728824b4bbf98652374de3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
