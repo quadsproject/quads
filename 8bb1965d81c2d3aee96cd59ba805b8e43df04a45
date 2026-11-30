@@ -55,6 +55,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "0e961078_7112380c",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 1125,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T21:54:34Z",
+      "side": 1,
+      "message": "Done in PS8: test_graceful_never_off_falls_back_and_recovers pins [GracefulRestart, ForceOff, On] with polls [False, True] -\u003e True; test_graceful_never_off_forceoff_refused_returns_false pins [204, 409] -\u003e False.",
+      "parentUuid": "c6b92c37_daf18901",
+      "revId": "8bb1965d81c2d3aee96cd59ba805b8e43df04a45",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0374bc5e_ff51b0d7",
         "filename": "tests/unit/test_badfish_power.py",
         "patchSetId": 7
