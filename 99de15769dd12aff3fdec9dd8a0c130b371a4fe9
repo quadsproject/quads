@@ -51,6 +51,24 @@
       "message": "Does not isolate the fallback ForceOff guard (badfish.py:1113-1115): removing it, keeping the send, still yields False here because the re-poll (polling_host_state return_value\u003dFalse) supplies it (mutation-verified on PS8). Give the poll side_effect [False, True]: then a refused fallback ForceOff has no other source for the False and the guard becomes load-bearing.",
       "revId": "99de15769dd12aff3fdec9dd8a0c130b371a4fe9",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "870d7b73_110dce73",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T22:18:30Z",
+      "side": 1,
+      "message": "Fixed in PS9: the refused test uses polls [False, True] so the re-verify passes and only the refused fallback ForceOff supplies the False.",
+      "parentUuid": "6dc8d991_7aaba258",
+      "revId": "99de15769dd12aff3fdec9dd8a0c130b371a4fe9",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
