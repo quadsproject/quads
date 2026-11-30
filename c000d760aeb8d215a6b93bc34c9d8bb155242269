@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d6f7e31b_7b10cfac",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 158,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T00:24:57Z",
+      "side": 1,
+      "message": "This invariant holds only when start_move_batch succeeds. In action_movehosts a failed start_move_batch is caught (\"Failed to start move batch\" warning) and the run continues with an empty schedule_ids map, so a wipe move to a non-default cloud boots via Foreman with schedule_id\u003dNone: no cold reset, no strike counting, which is the exact stale-BMC case this reset exists for. Consider aborting wipe moves when no schedule row was created, or noting the dependency at the call site.",
+      "revId": "c000d760aeb8d215a6b93bc34c9d8bb155242269",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
