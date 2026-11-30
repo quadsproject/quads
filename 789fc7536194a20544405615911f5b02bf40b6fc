@@ -55,6 +55,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "6b82100a_1aa8ec8e",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 1099,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T18:37:57Z",
+      "side": 1,
+      "message": "Fixed in PS2: the graceful fallback ForceOff is checked (badfish.py:1101-1103); no double-send, correct log attribution. Three graceful-branch tests added (accepted, refused-falls-back, forceoff-refused).",
+      "parentUuid": "c53f759c_a981748b",
+      "revId": "789fc7536194a20544405615911f5b02bf40b6fc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "446ff3ca_60288dfa",
         "filename": "tests/unit/test_badfish_power.py",
         "patchSetId": 1
