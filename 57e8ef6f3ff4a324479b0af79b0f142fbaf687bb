@@ -121,6 +121,24 @@
       "message": "Still all-409. The commit message says this test \u0027isolates the guard (ForceOff 409, On 204)\u0027, but every POST gets 409 (return_value, no side_effect), so if the ForceOff guard at badfish.py:1113-1116 is deleted, the On-refusal guard at 1123-1125 supplies the False and this test stays green (mutation-verified: deletion leaves 22/22 passing). Use side_effect\u003d[make_response(409), make_response(204)]: a deleted guard then reaches the 204 and returns True, and the test fails. Also test_healthy_cycle_returns_true (line 70-74) never asserts ResetType order or call count, so a ForceOff/On swap still passes; mirror the await_count/order assertions of the graceful test.",
       "revId": "57e8ef6f3ff4a324479b0af79b0f142fbaf687bb",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a2c7a3e_5ea76a3f",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T20:46:15Z",
+      "side": 1,
+      "message": "Fixed in PS4: side_effect\u003d[409, 204] isolates the ForceOff guard (deleting it now fails the test); the healthy test asserts ResetType order [ForceOff, On].",
+      "parentUuid": "dd1cce80_9b0ae29b",
+      "revId": "57e8ef6f3ff4a324479b0af79b0f142fbaf687bb",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
