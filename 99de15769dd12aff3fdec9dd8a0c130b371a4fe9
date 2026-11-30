@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "86483f9a_9b2ebf3c",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T22:18:28Z",
+      "side": 1,
+      "message": "Fixed in PS9: the recovers test pins both polls (await_count \u003d\u003d 2) and the ResetType order, so deleting the or-not-host_down branch now fails it.",
+      "parentUuid": "ef07e8dc_b73aa6b7",
+      "revId": "99de15769dd12aff3fdec9dd8a0c130b371a4fe9",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "6dc8d991_7aaba258",
         "filename": "tests/unit/test_badfish_power.py",
         "patchSetId": 8
