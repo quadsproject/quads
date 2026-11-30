@@ -1152,6 +1152,24 @@ class TestChangeBoot:
         badfish_instance.reboot_server.assert_awaited_once()
 
     @pytest.mark.asyncio
+    async def test_reboot_refused_returns_false(self, badfish_instance):
+        badfish_instance.bios_uri = "/redfish/v1/Systems/System.Embedded.1/Bios/Settings"
+        badfish_instance.get_host_types_from_yaml = AsyncMock(return_value=["director"])
+        badfish_instance.get_host_type = AsyncMock(return_value="foreman")
+        badfish_instance.clear_job_queue = AsyncMock()
+        badfish_instance.change_boot_order = AsyncMock()
+        badfish_instance.create_bios_config_job = AsyncMock(return_value=None)
+        badfish_instance.reboot_server = AsyncMock(return_value=False)
+        badfish_instance.has_pending_bios_job = AsyncMock(return_value=False)
+
+        with patch("quads.tools.external.badfish.os.path.exists", return_value=True):
+            result = await badfish_instance.change_boot("director", "/path/interfaces.yml")
+
+        assert result is False
+        badfish_instance.reboot_server.assert_awaited_once()
+        badfish_instance.has_pending_bios_job.assert_not_awaited()
+
+    @pytest.mark.asyncio
     async def test_waits_for_pending_bios_job_after_change(self, badfish_instance):
         badfish_instance.bios_uri = "/redfish/v1/Systems/System.Embedded.1/Bios/Settings"
         badfish_instance.get_host_types_from_yaml = AsyncMock(return_value=["director"])
