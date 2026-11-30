@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7b1d1a51_aaa5e346",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 815,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T21:41:49Z",
+      "side": 1,
+      "message": "New False return is unpinned: reverting to `await self.reboot_server()` leaves all 95 idrac10 tests green (mutation-verified); TestChangeBoot mocks reboot_server as a bare AsyncMock, whose truthy default return never exercises the refusal branch. Add a case with reboot_server \u003d AsyncMock(return_value\u003dFalse) asserting change_boot returns False; keep test_already_matching_boot_order_is_success covering the no-op path.",
+      "revId": "8bb1965d81c2d3aee96cd59ba805b8e43df04a45",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c6b92c37_daf18901",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 1125,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T21:41:49Z",
+      "side": 1,
+      "message": "Unpinned branch: deleting `or not host_down` leaves all 26 power tests green (mutation-verified). It guards the graceful fallback for the never-cycled case this change closes (#773): GracefulRestart 204 no-op, poll never sees Off, fallback ForceOff 204 no-op. Without the branch the Off re-verification is skipped and reboot_server returns True with the host never cycled. No graceful test mocks host_down\u003dFalse. Suggest: posts [204,204,204] with polls [False,True] -\u003e True and ResetTypes [GracefulRestart, ForceOff, On], plus posts [204,409] -\u003e False.",
+      "revId": "8bb1965d81c2d3aee96cd59ba805b8e43df04a45",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0374bc5e_ff51b0d7",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T21:41:49Z",
+      "side": 1,
+      "message": "Nice repro pin (fails on PS5, passes here). The [True, False] side effect never consumes the second value, which is the point; an explicit `polling_host_state.await_count \u003d\u003d 1` assertion would pin the re-poll skip directly, since a [True, True] poll mock would pass an implementation that re-polls.",
+      "revId": "8bb1965d81c2d3aee96cd59ba805b8e43df04a45",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
