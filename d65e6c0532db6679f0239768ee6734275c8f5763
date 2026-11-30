@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "45cb54fe_cfbb7886",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T22:23:43Z",
+      "side": 1,
+      "message": "Confirmed pin: deleting `or not host_down` from the force_off_sent guard (badfish.py:1125) still sends [GracefulRestart, ForceOff, On] and returns True, but this test now fails on await_count (1 vs 2). The never-cycled case is covered.",
+      "revId": "d65e6c0532db6679f0239768ee6734275c8f5763",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6bbcf73e_ff4107df",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 159,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T22:23:43Z",
+      "side": 1,
+      "message": "Confirmed: with polls [False, True] and posts [204, 409], removing the fallback ForceOff guard (badfish.py:1113-1115) fails this test: the flow proceeds to the On POST and exhausts the side_effect list. The guard is now load-bearing.",
+      "revId": "d65e6c0532db6679f0239768ee6734275c8f5763",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
