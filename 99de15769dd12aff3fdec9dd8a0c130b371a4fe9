@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ef07e8dc_b73aa6b7",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T22:09:47Z",
+      "side": 1,
+      "message": "Not a true pin: deleting `or not host_down` from the force_off_sent guard (badfish.py:1125) leaves this test green. Under that mutation the flow skips the second Off poll, sends On, and still returns True, and every assertion here holds (mutation-verified on PS8: 28/28 pass with the branch removed). The [False, True] polls show the fallback ForceOff was sent, not that the re-verify ran. Use polls [False, False] with result False and `await_count \u003d\u003d 2`: that passes on the current code and fails with the branch removed (verified), so it pins the never-cycled case this change closes.",
+      "revId": "99de15769dd12aff3fdec9dd8a0c130b371a4fe9",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6dc8d991_7aaba258",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T22:09:47Z",
+      "side": 1,
+      "message": "Does not isolate the fallback ForceOff guard (badfish.py:1113-1115): removing it, keeping the send, still yields False here because the re-poll (polling_host_state return_value\u003dFalse) supplies it (mutation-verified on PS8). Give the poll side_effect [False, True]: then a refused fallback ForceOff has no other source for the False and the guard becomes load-bearing.",
+      "revId": "99de15769dd12aff3fdec9dd8a0c130b371a4fe9",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
