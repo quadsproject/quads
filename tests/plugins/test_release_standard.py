@@ -265,6 +265,7 @@ class TestMoveAndRebuildBmcReset:
         supermicro=False,
         schedule_id=None,
         schedule_move_message=None,
+        rebuild=True,
     ):
         """Run move_and_rebuild up to the ipmi_config failure with the reset mocked."""
         order = []
@@ -301,7 +302,7 @@ class TestMoveAndRebuildBmcReset:
                 plugin.quads.get_schedule = MagicMock(return_value=None)
 
             result = await plugin.move_and_rebuild(
-                "host1", "cloud1", asyncio.Semaphore(1), rebuild=True, schedule_id=schedule_id
+                "host1", "cloud1", asyncio.Semaphore(1), rebuild=rebuild, schedule_id=schedule_id
             )
             return result, bmc, mock_ipmi_class, plugin._configure_and_verify_ipmi, order
 
@@ -324,7 +325,7 @@ class TestMoveAndRebuildBmcReset:
 
     @pytest.mark.asyncio
     async def test_supermicro_skips_manufacturer_probe(self, plugin):
-        result, bmc, mock_ipmi_class, configure, order = await self._run_move(plugin, supermicro=True)
+        result, bmc, mock_ipmi_class, configure, order = await self._run_move(plugin, supermicro=True, schedule_id=42)
 
         assert result is False
         bmc.get_manufacturer.assert_not_awaited()
@@ -347,7 +348,9 @@ class TestMoveAndRebuildBmcReset:
 
     @pytest.mark.asyncio
     async def test_non_dell_skips_bmc_reset(self, plugin):
-        result, bmc, _, configure, order = await self._run_move(plugin, manufacturer="Hewlett Packard Enterprise")
+        result, bmc, _, configure, order = await self._run_move(
+            plugin, manufacturer="Hewlett Packard Enterprise", schedule_id=42
+        )
 
         assert result is False
         bmc.reset_mc.assert_not_awaited()
@@ -357,7 +360,7 @@ class TestMoveAndRebuildBmcReset:
 
     @pytest.mark.asyncio
     async def test_unreachable_bmc_skips_reset(self, plugin):
-        result, bmc, _, configure, order = await self._run_move(plugin, manufacturer=None)
+        result, bmc, _, configure, order = await self._run_move(plugin, manufacturer=None, schedule_id=42)
 
         assert result is False
         bmc.reset_mc.assert_not_awaited()
@@ -420,11 +423,27 @@ class TestMoveAndRebuildBmcReset:
         assert order == ["configure"]
 
     @pytest.mark.asyncio
-    async def test_no_schedule_still_resets(self, plugin):
-        """A move without a schedule id (manual/legacy path) resets unconditionally."""
+    async def test_no_schedule_never_resets(self, plugin):
+        """A schedule-less move is a reclaim to the default cloud (never wiped,
+        never booted); resetting its BMC every cron tick livelocks it."""
         result, bmc, _, configure, order = await self._run_move(plugin, schedule_id=None)
 
         assert result is False
-        bmc.reset_mc.assert_awaited_once()
-        bmc.wait_ready.assert_awaited_once()
-        assert order == ["reset", "configure"]
+        bmc.get_manufacturer.assert_not_awaited()
+        bmc.reset_mc.assert_not_awaited()
+        bmc.wait_ready.assert_not_awaited()
+        configure.assert_awaited_once()
+        assert order == ["configure"]
+
+    @pytest.mark.asyncio
+    async def test_no_wipe_move_never_resets(self, plugin):
+        """A no-wipe move changes IPMI credentials and switch ports only; it never
+        boots the host, so it must not restart its BMC."""
+        result, bmc, _, configure, order = await self._run_move(plugin, schedule_id=42, rebuild=False)
+
+        assert result is False
+        bmc.get_manufacturer.assert_not_awaited()
+        bmc.reset_mc.assert_not_awaited()
+        bmc.wait_ready.assert_not_awaited()
+        configure.assert_awaited_once()
+        assert order == ["configure"]

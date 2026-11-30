@@ -139,45 +139,55 @@ class StandardReleasePlugin(ReleasePlugin):
 
         # Cold-reset the iDRAC first: a stale BMC makes the Foreman boot fail
         # until the iDRAC is rebooted, so no IPMI work before it answers.
-        # Only iDRAC (Dell) BMCs need this; the vendor is probed from the BMC
-        # itself because badfish's runtime vendor is only known after the
-        # serialized hardware init below. Reset at most twice per move: on the
-        # first attempt, and once on a retry while the move has not yet seen
-        # a ready BMC (badfish init fails while the iDRAC web server boots).
-        # After that keep the BMC up so Redfish can finish booting and the
-        # next retry succeeds without another reset.
+        # Only rebuild (wipe) moves boot via Foreman, so only they reset; a
+        # no-wipe move or a schedule-less reclaim to the default cloud never
+        # boots the host and must not restart its BMC every cron tick. The
+        # vendor is probed from the BMC itself because badfish's runtime
+        # vendor is only known after the serialized hardware init below.
+        # Reset at most twice per move, counted in schedule.move_message: on
+        # the first attempt, and once on a retry while the move has not yet
+        # seen a ready BMC (badfish init fails while the iDRAC web server
+        # boots). After that keep the BMC up so Redfish can finish booting
+        # and the next retry succeeds without another reset.
         try:
             _schedule = self.quads.get_schedule(schedule_id) if schedule_id else None
         except Exception as ex:
-            # a deleted schedule is not a reason to skip the reset
+            # a deleted schedule is not a reason to reset an uncounted BMC
             self.logger.warning(f"Failed to get schedule {schedule_id} for {host}: {ex}")
             _schedule = None
-        _reset_allowed = not _schedule or _schedule.move_message in (
-            None,
-            "Configuring switch",
-            "iDRAC cold reset issued",
+        # rebuild moves always carry a schedule (an active wipe assignment),
+        # so every reset is strike-counted; "iDRAC cold reset exhausted" and
+        # any later progress message are outside the tuple and never re-reset
+        _reset_allowed = (
+            rebuild
+            and _schedule is not None
+            and _schedule.move_message
+            in (
+                None,
+                "Configuring switch",
+                "iDRAC cold reset issued",
+            )
         )
-        if _schedule and _schedule.move_message == "iDRAC cold reset exhausted":
-            _reset_allowed = False
-        bmc_ipmi = IPMI(host, ipmi_username, ipmi_password, logger=self.logger)
-        manufacturer = None if _is_supermicro else await bmc_ipmi.get_manufacturer()
-        # ipmitool <= 1.8.18 spells PEN 674 "DELL Inc" without the period
-        if manufacturer and manufacturer.lower().startswith("dell") and _reset_allowed:
-            await bmc_ipmi.reset_mc()
-            self.logger.info(f"iDRAC cold reset issued for {host}")
-            await self._report_progress(schedule_id, "ipmi_config", "iDRAC cold reset issued")
-            if _schedule and _schedule.move_message == "iDRAC cold reset issued":
-                # second reset consumed the allowance; retries keep the BMC up
-                await self._report_progress(schedule_id, "ipmi_config", "iDRAC cold reset exhausted")
-            if not await bmc_ipmi.wait_ready():
-                self._update_host_on_failure(
-                    host_obj,
-                    schedule_id=schedule_id,
-                    error_message="Failed at bmc_wait",
-                )
-                return False
-            self.logger.info(f"iDRAC BMC ready (ipmi + redfish) for {host}")
-            await self._report_progress(schedule_id, "ipmi_config", "iDRAC BMC ready")
+        if _reset_allowed and not _is_supermicro:
+            bmc_ipmi = IPMI(host, ipmi_username, ipmi_password, logger=self.logger)
+            manufacturer = await bmc_ipmi.get_manufacturer()
+            # ipmitool <= 1.8.18 spells PEN 674 "DELL Inc" without the period
+            if manufacturer and manufacturer.lower().startswith("dell"):
+                await bmc_ipmi.reset_mc()
+                self.logger.info(f"iDRAC cold reset issued for {host}")
+                await self._report_progress(schedule_id, "ipmi_config", "iDRAC cold reset issued")
+                if _schedule.move_message == "iDRAC cold reset issued":
+                    # second reset consumed the allowance; retries keep the BMC up
+                    await self._report_progress(schedule_id, "ipmi_config", "iDRAC cold reset exhausted")
+                if not await bmc_ipmi.wait_ready():
+                    self._update_host_on_failure(
+                        host_obj,
+                        schedule_id=schedule_id,
+                        error_message="Failed at bmc_wait",
+                    )
+                    return False
+                self.logger.info(f"iDRAC BMC ready (ipmi + redfish) for {host}")
+                await self._report_progress(schedule_id, "ipmi_config", "iDRAC BMC ready")
 
         ipmi = await self._configure_and_verify_ipmi(host, ipmi_username, ipmi_password, ipmi_new_pass, rebuild)
         if ipmi is None:
