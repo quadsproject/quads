@@ -53,6 +53,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4bc98d25_3aad2b09",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T21:00:09Z",
+      "side": 1,
+      "message": "Fixed in PS5: the healthy test asserts polling_host_state was awaited with Off.",
+      "parentUuid": "3f41334a_d0fdfd77",
+      "revId": "3727291ab0234d3398a0696c45c5de214abd26c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3a8b9f81_b304273a",
