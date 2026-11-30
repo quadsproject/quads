@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4ac76ff1_14970ef4",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 786,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T18:53:19Z",
+      "side": 1,
+      "message": "send_reset classifies 409/400 as benign \u0027host appears to be already in that state\u0027 (lines 1082-1086), but both branches here turn it into raise -\u003e dispatcher False -\u003e power_on_host/power_off_host fail the move (release/standard.py:248/302). With the idempotent early-return above already handling the true already-on/already-off read, a 409 here means the BMC is transitional (or the host settled on the requested state between GET and POST). Before failing the move, re-read the power state (polling_host_state) and only raise if it did not settle on the requested state; this keeps the verify guarantee without failing a healthy transition.",
+      "revId": "c7d76360a4fb01b3f4626bec7e90df811d65eec3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "94a1cedd_42c89416",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 1102,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T18:53:19Z",
+      "side": 1,
+      "message": "ForceOff is now sent even when the GracefulRestart was accepted: the `if not graceful_off:` guard is gone, only the warning log (line 1101) stayed inside it. So graceful\u003dTrue hard-cuts the host ~10s after an accepted graceful restart (send_reset\u0027s sleep_reset_delay settle), contradicting the documented contract \u0027graceful: If True, perform graceful reboot\u0027 (plugins/interfaces/hardware.py:80). A BMC that answers this second reset with 409/400 (transition in progress; send_reset\u0027s own 409 branch calls that \u0027already in that state\u0027) then makes reboot_server(graceful\u003dTrue) return False for a host that was rebooting fine, the same false-failure class this change is meant to remove. Verified with the test mocks: GracefulRestart 204 then ForceOff 409 yields False, while PS1 never sent the extra reset in the accepted case. test_graceful_restart_accepted_returns_true uses an all-204 mock, so it cannot see this: add a [204, 409] variant. Fix: move the ForceOff back inside the `if not graceful_off:` guard (keeping the return check); the existing poll-host-down fallback already handles the timed-out case.",
+      "revId": "c7d76360a4fb01b3f4626bec7e90df811d65eec3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3c41d652_dc09d268",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T18:53:19Z",
+      "side": 1,
+      "message": "Still `return_value\u003dmake_response(409)` for every post, not the [409, 204] sequence described in the commit message and the reply to the round-1 comment. Verified by mutation: deleting the ForceOff guard (badfish.py:1114-1117) leaves this test green, because the On-refusal guard at 1124-1126 then supplies the False. To isolate the ForceOff guard use side_effect\u003d[make_response(409), make_response(204)] (a removed guard then reaches the 204 and returns True), and/or assert polling_host_state is not awaited.",
+      "revId": "c7d76360a4fb01b3f4626bec7e90df811d65eec3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
