@@ -3,6 +3,23 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "44466648_7d482ec9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T07:19:45Z",
+      "side": 1,
+      "message": "merging, this is already live in production and survived physical, bare-metal testing.",
+      "revId": "1c7bb9c73f1563007c728824b4bbf98652374de3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "462a3c15_d2a1d1f9",
         "filename": "src/quads/plugins/builtin/release/standard.py",
         "patchSetId": 2
