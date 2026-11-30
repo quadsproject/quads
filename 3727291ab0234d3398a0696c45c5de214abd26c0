@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "542b4396_0c7126e8",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 1350,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T20:55:08Z",
+      "side": 1,
+      "message": "The comment above says the On-409 case covers \"already up or still powering on\", but only a literal \"On\" read succeeds: a \"PoweringOn\" read returns False and aborts a transition in progress. The 409 path gets no settle sleep, so that immediate read is plausible. Accept \"PoweringOn\" or re-poll briefly before failing.",
+      "revId": "3727291ab0234d3398a0696c45c5de214abd26c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3f41334a_d0fdfd77",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T20:55:08Z",
+      "side": 1,
+      "message": "All poll calls are mocked, so no test pins the poll target: reverting to polling_host_state(\"Down\", False), the reachability-only check this change exists to fix, leaves all 23 tests green (mutation-verified). Assert the poll here, e.g. badfish_instance.polling_host_state.assert_awaited_with(\"Off\").",
+      "revId": "3727291ab0234d3398a0696c45c5de214abd26c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a8b9f81_b304273a",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T20:55:08Z",
+      "side": 1,
+      "message": "test_forceoff_refused_returns_false does not isolate the ForceOff guard: polling_host_state is never mocked, so with the guard deleted the real poll runs (get_request stays On, retries\u003d2) and returns False; the test stays green, 10s slower, passing on the poll\u0027s False instead of the guard\u0027s (mutation-verified on PS4). Add badfish_instance.polling_host_state \u003d AsyncMock(return_value\u003dTrue) as in the other tests: a deleted guard then reaches the 204 On and the test fails.",
+      "revId": "3727291ab0234d3398a0696c45c5de214abd26c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f82a9c54_2ff86970",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 194,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T20:55:08Z",
+      "side": 1,
+      "message": "No test covers set_power_state raising when send_reset reports a refused action (409), though the round-1 note promises it; deleting the raise leaves the suite green (mutation-verified). Add a 409 case asserting BadfishException.",
+      "revId": "3727291ab0234d3398a0696c45c5de214abd26c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
