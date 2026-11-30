@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4b82e94d_fe6c17a8",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 779,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T20:46:12Z",
+      "side": 1,
+      "message": "Not taken: a PoweringOff host at power_on_host time has no production route (the move just power-cycled it; reboot_server already returns False on transitioning states before set_power_state is reached), and the unreachable and refusal raises cover the real paths. Declined as speculative.",
+      "parentUuid": "a9acba27_44abc372",
+      "revId": "57e8ef6f3ff4a324479b0af79b0f142fbaf687bb",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0c4bbf81_c314b618",
