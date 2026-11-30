@@ -46,6 +46,7 @@ class ResourceNotFound(BadfishException):
 class Badfish:
     clear_pending_retry_delay = 10
     bios_job_poll_delay = 40  # 40s x default retries (15) = the former 600s sleep ceiling
+    sleep_reset_delay = 10  # BMC settle time after an accepted power action
 
     def __init__(self, _host, _rack, _uloc, _blade, _username, _password, loop=None, _retries=RETRIES):
         self.host = _host
@@ -757,9 +758,8 @@ class Badfish:
         logger.debug("url: %s" % _uri)
 
         _response = await self.get_request(_uri, _continue=True)
-        if not _response and state.lower() == "off":
-            logger.warning("Power state appears to be already set to 'off'.")
-            return
+        if not _response:
+            raise BadfishException("Couldn't get power state.")
 
         if _response.status == 200:
             raw = await _response.text("utf-8", "ignore")
@@ -773,9 +773,17 @@ class Badfish:
             logger.debug("Current server power state is: %s." % data["PowerState"])
 
         if state.lower() == "off":
-            await self.send_reset("ForceOff")
+            if data["PowerState"].lower() == "off":
+                logger.info("Power state appears to be already set to 'off'.")
+                return data["PowerState"]
+            if not await self.send_reset("ForceOff", "power off"):
+                raise BadfishException("Couldn't set power state to 'off'.")
         elif state.lower() == "on":
-            await self.send_reset("On")
+            if data["PowerState"].lower() == "on":
+                logger.info("Power state appears to be already set to 'on'.")
+                return data["PowerState"]
+            if not await self.send_reset("On", "power on"):
+                raise BadfishException("Couldn't set power state to 'on'.")
 
         return data["PowerState"]
 
@@ -804,7 +812,9 @@ class Badfish:
             if job_id:
                 await self.get_job_status(job_id)
 
-            await self.reboot_server()
+            if not await self.reboot_server():
+                logger.error("Reboot refused for %s; BIOS config job left scheduled for the next retry." % self.host)
+                return False
 
             # Wait for the queued BIOS config job to clear instead of a fixed sleep;
             # a no-op leaves an empty queue and never reaches this branch. A transient
@@ -1057,7 +1067,7 @@ class Badfish:
         _headers = {"content-type": "application/json"}
         await self.create_job(_url, _payload, _headers)
 
-    async def send_reset(self, reset_type):
+    async def send_reset(self, reset_type, action="reset"):
         _url = "%s%s/Actions/ComputerSystem.Reset" % (
             self.host_uri,
             self.system_resource,
@@ -1068,13 +1078,16 @@ class Badfish:
 
         status_code = _response.status
         if status_code in [200, 204]:
-            logger.info("Command passed to %s server, code return is %s." % (reset_type, status_code))
-            await asyncio.sleep(10)
+            logger.info("Command passed to %s server (%s), code return is %s." % (reset_type, action, status_code))
+            await asyncio.sleep(self.sleep_reset_delay)
+            return True
         elif status_code in [409, 400]:
-            logger.warning("Command failed to %s server, host appears to be already in that state." % reset_type)
+            logger.warning(
+                "Command failed to %s server (%s), host appears to be already in that state." % (reset_type, action)
+            )
+            return False
         else:
-            logger.error("Command failed to %s server, status code is: %s." % (reset_type, status_code))
-
+            logger.error("Command failed to %s server (%s), status code is: %s." % (reset_type, action, status_code))
             await self.error_handler(_response)
 
     async def reboot_server(self, graceful=False):
@@ -1084,26 +1097,49 @@ class Badfish:
             logger.error("BMC unreachable for %s, cannot reboot." % self.host)
             return False
         if power_state.lower() == "on":
+            graceful_off = True
+            host_down = True
             if graceful:
-                await self.send_reset("GracefulRestart")
+                graceful_off = await self.send_reset("GracefulRestart", "graceful restart")
+                if not graceful_off:
+                    if not await self.send_reset("ForceOff", "forced shutdown"):
+                        logger.error("Forced shutdown refused for %s, cannot reboot." % self.host)
+                        return False
 
                 host_down = await self.polling_host_state("Off")
 
                 if not host_down:
                     logger.warning("Unable to graceful shutdown the server, will perform forced shutdown now.")
-                    await self.send_reset("ForceOff")
+                    if not await self.send_reset("ForceOff", "forced shutdown"):
+                        logger.error("Forced shutdown refused for %s, cannot reboot." % self.host)
+                        return False
             else:
-                await self.send_reset("ForceOff")
+                if not await self.send_reset("ForceOff", "forced shutdown"):
+                    logger.error("Forced shutdown refused for %s, cannot reboot." % self.host)
+                    return False
 
-            host_not_down = await self.polling_host_state("Down", False)
-
-            if not host_not_down:
-                logger.error("Host %s did not come back after ForceOff." % self.host)
+            # the Down poll only proves the BMC answers; verify the host is
+            # off before powering on so a dropped ForceOff cannot end in a
+            # never-cycled True. An accepted GracefulRestart powers the host
+            # back on itself and already verified Off, so do not re-poll it.
+            force_off_sent = not graceful or not graceful_off or not host_down
+            if force_off_sent and not await self.polling_host_state("Off"):
+                logger.error("Host %s never powered off after ForceOff." % self.host)
                 return False
-            await self.send_reset("On")
+
+            if not await self._power_on_verified():
+                logger.error("Power on refused for %s after forced shutdown." % self.host)
+                return False
 
         elif power_state.lower() == "off":
-            await self.send_reset("On")
+            if not await self._power_on_verified():
+                logger.error("Power on refused for %s, cannot reboot." % self.host)
+                return False
+        else:
+            logger.error(
+                "Power state %s for %s is not actionable for reboot (on/off/down expected)." % (power_state, self.host)
+            )
+            return False
         return True
 
     async def reset_idrac(self):
@@ -1310,6 +1346,16 @@ class Badfish:
             self.progress_bar(count, self.retries, current_state)
 
         return desired_state
+
+    async def _power_on_verified(self):
+        accepted = await self.send_reset("On", "power on")
+        if not accepted:
+            # an iDRAC can 409 an On for a host that is already up or still
+            # powering on; a readable On/PoweringOn state is success
+            power_state = await self.get_power_state()
+            if power_state.lower() not in ("on", "poweringon"):
+                return False
+        return True
 
     async def get_firmware_inventory(self):
         logger.debug("Getting firmware inventory for all devices supported by iDRAC.")
