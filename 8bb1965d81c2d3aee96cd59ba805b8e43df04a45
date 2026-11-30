@@ -86,6 +86,24 @@
       "message": "Nice repro pin (fails on PS5, passes here). The [True, False] side effect never consumes the second value, which is the point; an explicit `polling_host_state.await_count \u003d\u003d 1` assertion would pin the re-poll skip directly, since a [True, True] poll mock would pass an implementation that re-polls.",
       "revId": "8bb1965d81c2d3aee96cd59ba805b8e43df04a45",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "21a31a9e_2d9e1a42",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T21:54:37Z",
+      "side": 1,
+      "message": "Done in PS8: test_graceful_fast_restart_returns_true now asserts polling_host_state.await_count \u003d\u003d 1.",
+      "parentUuid": "0374bc5e_ff51b0d7",
+      "revId": "8bb1965d81c2d3aee96cd59ba805b8e43df04a45",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
