@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "93947388_d4ec65af",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 778,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T18:37:55Z",
+      "side": 1,
+      "message": "Fixed in PS2: set_power_state raises BadfishException when send_reset returns False (badfish.py:778-785), so the dispatcher fails the power stage instead of advancing the move with the host still on. The pre-action-state return is left unchanged (no consumers).",
+      "parentUuid": "3977bfc5_c2607a12",
+      "revId": "789fc7536194a20544405615911f5b02bf40b6fc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "c53f759c_a981748b",
         "filename": "src/quads/tools/external/badfish.py",
         "patchSetId": 1
