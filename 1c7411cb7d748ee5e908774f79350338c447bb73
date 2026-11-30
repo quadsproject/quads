@@ -54,6 +54,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "71c5c261_09d891dc",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 1120,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T21:26:18Z",
+      "side": 1,
+      "message": "Fixed in PS6: the Off-poll now runs only where a ForceOff was actually sent (non-graceful path and the two graceful fallbacks); an accepted GracefulRestart that already verified Off skips it. test_graceful_fast_restart_returns_true pins your repro (polls [True, False] -\u003e True).",
+      "parentUuid": "cb252dcb_7b7ec3ba",
+      "revId": "1c7411cb7d748ee5e908774f79350338c447bb73",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "626eb55e_2db79e3a",
         "filename": "src/quads/tools/external/badfish.py",
         "patchSetId": 5
