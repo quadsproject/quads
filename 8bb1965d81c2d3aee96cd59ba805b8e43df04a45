@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "38263f3f_91130480",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 815,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T21:54:32Z",
+      "side": 1,
+      "message": "Done in PS8: test_reboot_refused_returns_false asserts change_boot returns False with reboot_server\u003dFalse and no job-queue wait.",
+      "parentUuid": "7b1d1a51_aaa5e346",
+      "revId": "8bb1965d81c2d3aee96cd59ba805b8e43df04a45",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "c6b92c37_daf18901",
         "filename": "src/quads/tools/external/badfish.py",
         "patchSetId": 7
