@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3977bfc5_c2607a12",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 778,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T18:13:48Z",
+      "side": 1,
+      "message": "send_reset\u0027s acceptance result is dropped here (and at line 783). Repro against this patchset: PowerState \u0027On\u0027, ForceOff POST returns 409, then set_power_state(\u0027off\u0027) returns \u0027On\u0027 and raises nothing; the dispatcher (plugins/dispatchers/hardware.py:62-64) maps no-exception to True, so power_off_host (plugins/builtin/release/standard.py:302) advances the move with the host still on. That is the same failure class this change fixes on the reboot path. Minimal fix: raise BadfishException when send_reset returns False here (the dispatcher already converts it to False). Also note the return at line 785 is the pre-action PowerState, so it cannot confirm the transition; test_badfish_power.py:147 even asserts \u003d\u003d \u0027On\u0027 after an accepted ForceOff.",
+      "revId": "789fc7536194a20544405615911f5b02bf40b6fc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c53f759c_a981748b",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 1099,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T18:13:48Z",
+      "side": 1,
+      "message": "Only send_reset in this change left unchecked. If this ForceOff is refused, the flow still catches it later (checked retry at 1105-1107), so the outcome stays correct, but it sends two ForceOffs and the \u0027Unable to graceful shutdown\u0027 log then blames the wrong step. Check the return here too, and add a graceful\u003dTrue test: none of the 19 tests exercise the graceful branch this change reworked.",
+      "revId": "789fc7536194a20544405615911f5b02bf40b6fc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "446ff3ca_60288dfa",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T18:13:48Z",
+      "side": 1,
+      "message": "Accepted-path tests hit the real await asyncio.sleep(10) in send_reset (badfish.py:1077); seven such sleeps make this file ~70s of wall time (measured 70.1s for 19 tests). Patch quads.tools.external.badfish.asyncio.sleep in the fixture, the way test_badfish_boot.py:240 already does.",
+      "revId": "789fc7536194a20544405615911f5b02bf40b6fc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "921e05c7_ff93b3cf",
+        "filename": "tests/unit/test_badfish_power.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T18:13:48Z",
+      "side": 1,
+      "message": "With this all-409 mock, deleting the ForceOff guard (badfish.py:1109-1112) does not fail this test: the flow then reaches the On-refusal guard (1119-1121), which is also 409 here, so False comes from there (verified by mutation). To isolate the ForceOff guard, use side_effect\u003d[make_response(409), make_response(204)] (or assert the poll is never reached): a removed guard then yields True and the test fails.",
+      "revId": "789fc7536194a20544405615911f5b02bf40b6fc",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
