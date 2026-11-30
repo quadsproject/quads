@@ -16,6 +16,57 @@
       "message": "retrigger",
       "revId": "1c7411cb7d748ee5e908774f79350338c447bb73",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a49d6e2_11a38ae6",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 815,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T21:13:15Z",
+      "side": 1,
+      "message": "reboot_server\u0027s new False return is ignored here (and at validators/environment.py:196,205), so a refused or transitioning reboot is silently swallowed in these flows. Log and fail (or skip the boot step), matching standard.py:499,574.",
+      "revId": "1c7411cb7d748ee5e908774f79350338c447bb73",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cb252dcb_7b7ec3ba",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 1120,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T21:13:15Z",
+      "side": 1,
+      "message": "A graceful restart already verified Off here (host_down at line 1105), and an accepted GracefulRestart ends with the BMC powering the host back on. This second Off poll runs immediately after, so a fast restart reads On here and reboot_server(graceful\u003dTrue) returns False for a reboot that succeeded, logged as \u0027never powered off after ForceOff\u0027 even though no ForceOff was sent. Repro: state On, posts [204, 204], polling_host_state\u003d[True, False] -\u003e False. The mocked polls (True, True) in test_graceful_restart_accepted_sends_no_forceoff cannot see the race. Poll Off only where a ForceOff was actually sent (non-graceful path, and the fallback at line 1109) and skip it when host_down already verified Off.",
+      "revId": "1c7411cb7d748ee5e908774f79350338c447bb73",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "626eb55e_2db79e3a",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 1350,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-11-30T21:13:15Z",
+      "side": 1,
+      "message": "Unpinned: reverting this to `!\u003d \"on\"` leaves all 25 tests green (mutation-verified on PS5), so nothing covers the PoweringOn acceptance, the specific fix of this patchset. Add a variant of test_on_refused_but_host_reads_on_returns_true with get_request reading PoweringOn and assert True.",
+      "revId": "1c7411cb7d748ee5e908774f79350338c447bb73",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
