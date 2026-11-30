@@ -37,6 +37,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "0f0af574_247f42bb",
+        "filename": "src/quads/tools/external/badfish.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 1102,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-11-30T20:47:24Z",
+      "side": 1,
+      "message": "Fixed in PS3 (graceful ForceOff re-nested inside the refusal branch; test pins [GracefulRestart, On] with no ForceOff).",
+      "parentUuid": "94a1cedd_42c89416",
+      "revId": "c7d76360a4fb01b3f4626bec7e90df811d65eec3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "3c41d652_dc09d268",
         "filename": "tests/unit/test_badfish_power.py",
         "patchSetId": 2
