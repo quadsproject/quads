@@ -41,3 +41,38 @@ document.addEventListener('DOMContentLoaded', (event) => {
         }
     });
 });
+
+// URL#hash targets must stay framed while lazy loading shifts the page.
+// Armed on load/hashchange, disarmed by user interaction; page scripts
+// call settle() after each async section fills.
+const anchorSettler = {
+    armed: false,
+    arm() {
+        if (window.location.hash) {
+            this.armed = true;
+        }
+    },
+    settle() {
+        if (!this.armed || !window.location.hash) {
+            return;
+        }
+        let id = window.location.hash.slice(1);
+        try {
+            id = decodeURIComponent(id);
+        } catch (e) {
+            // keep the raw fragment when it is not valid percent-encoding
+        }
+        document.getElementById(id)?.scrollIntoView();
+    },
+};
+window.anchorSettler = anchorSettler;
+window.addEventListener('DOMContentLoaded', () => anchorSettler.arm());
+window.addEventListener('hashchange', () => {
+    anchorSettler.arm();
+    anchorSettler.settle();
+});
+['wheel', 'touchmove', 'mousedown', 'keydown'].forEach((event) => {
+    window.addEventListener(event, () => {
+        anchorSettler.armed = false;
+    }, {passive: true});
+});

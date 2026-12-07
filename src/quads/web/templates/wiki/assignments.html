@@ -44,6 +44,9 @@
     {{ super() }}
     <script>
         let summaryRequest, dailyUtilizationRequest, unmanagedRequest, faultyRequest;
+        $(document).ajaxComplete(function() {
+            window.anchorSettler.settle();
+        });
         function createLoadingIndicator() {
             return $('<div>')
                 .addClass('loading-overlay')
