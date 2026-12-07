@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "febd85c7_89984c74",
+        "filename": "src/quads/web/static/js/main.js",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-07T12:45:57Z",
+      "side": 1,
+      "message": "Fixed in PS2: keydown now only disarms on scroll keys (arrows, PageUp/PageDown, Home/End, Space); Tab and typing keep the re-frame active.",
+      "parentUuid": "c64b18ab_d43324bc",
+      "revId": "64691ce479da4d8c91a3db75c15cdfe893f31993",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "afa1629c_5bc44a8a",
         "filename": "src/quads/web/templates/wiki/assignments.html",
         "patchSetId": 1
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-07T12:27:12Z",
       "side": 1,
       "message": "Robustness nit: `window.anchorSettler.settle()` is unguarded. If main.js is missing or stale (browser cache, mixed rollout of templates vs static assets), every ajax completion on this page throws a TypeError inside jQuery\u0027s global event dispatch, which also skips the `--jQuery.active` decrement and `ajaxStop` for that request. `window.anchorSettler?.settle()` matches the optional chaining already used in main.js and connectivity_cloud.html; same guard applies to inventory.html.",
+      "revId": "64691ce479da4d8c91a3db75c15cdfe893f31993",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9eaceba_ee001c18",
+        "filename": "src/quads/web/templates/wiki/assignments.html",
+        "patchSetId": 1
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-07T12:45:57Z",
+      "side": 1,
+      "message": "Fixed in PS2: guarded with window.anchorSettler?.settle() in both assignments.html and inventory.html, matching the optional chaining already used in main.js.",
+      "parentUuid": "afa1629c_5bc44a8a",
       "revId": "64691ce479da4d8c91a3db75c15cdfe893f31993",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
