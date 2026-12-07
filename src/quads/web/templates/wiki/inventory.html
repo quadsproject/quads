@@ -32,6 +32,9 @@
     <script>
 
         let rackRequest;
+        $(document).ajaxComplete(function() {
+            window.anchorSettler?.settle();
+        });
         $(document).ready(function() {
             function createLoadingIndicator() {
                 return $('<div>')
