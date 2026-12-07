@@ -10,6 +10,12 @@ html {
     font-family: sans-serif;
 }
 
+/* Bootstrap sets :root{scroll-behavior:smooth}, which animates URL#hash
+   navigation down long pages; jump straight to the target instead. */
+:root {
+    scroll-behavior: auto;
+}
+
 h2 {
     padding-left: 13px;
     margin-bottom: 1em;
