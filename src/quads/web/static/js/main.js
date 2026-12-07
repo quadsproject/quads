@@ -14,8 +14,15 @@ function scrollFunction() {
 
 // When the user clicks on the button, scroll to the top of the document
 function topFunction() {
-  document.body.scrollTop = 0; // For Safari
-  document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+  // scroll-behavior:auto keeps fragment navigation instant; the button
+  // keeps its smooth glide, except for reduced-motion users.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion && 'scrollBehavior' in document.documentElement.style) {
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  } else {
+    document.body.scrollTop = 0; // For Safari
+    document.documentElement.scrollTop = 0;
+  }
 }
 
 // Theme Toggler Logic
@@ -41,3 +48,43 @@ document.addEventListener('DOMContentLoaded', (event) => {
         }
     });
 });
+
+// URL#hash targets must stay framed while lazy loading shifts the page.
+// Armed on load/hashchange, disarmed by user interaction; page scripts
+// call settle() after each async section fills.
+const anchorSettler = {
+    armed: false,
+    arm() {
+        if (window.location.hash) {
+            this.armed = true;
+        }
+    },
+    settle() {
+        if (!this.armed || !window.location.hash) {
+            return;
+        }
+        let id = window.location.hash.slice(1);
+        try {
+            id = decodeURIComponent(id);
+        } catch (e) {
+            // keep the raw fragment when it is not valid percent-encoding
+        }
+        document.getElementById(id)?.scrollIntoView();
+    },
+};
+window.anchorSettler = anchorSettler;
+window.addEventListener('DOMContentLoaded', () => anchorSettler.arm());
+window.addEventListener('hashchange', () => {
+    anchorSettler.arm();
+    anchorSettler.settle();
+});
+['wheel', 'touchmove', 'mousedown'].forEach((event) => {
+    window.addEventListener(event, () => {
+        anchorSettler.armed = false;
+    }, {passive: true});
+});
+window.addEventListener('keydown', (event) => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+        anchorSettler.armed = false;
+    }
+}, {passive: true});
