@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ba9ddc58_9c95b5d3",
+        "filename": "src/quads/web/static/js/main.js",
+        "patchSetId": 3
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T13:11:10Z",
+      "side": 1,
+      "message": "Suggestion (non-blocking): this explicit smooth scroll ignores `prefers-reduced-motion`. Bootstrap 5.3.3 only applies its `:root{scroll-behavior:smooth}` inside `@media (prefers-reduced-motion:no-preference)` (see the vendored bootstrap.min.css), so reduced-motion users previously got an instant jump here; with this branch they get the glide unconditionally. Gate on `window.matchMedia(\u0027(prefers-reduced-motion: reduce)\u0027)` if you want to keep that respect.",
+      "revId": "1825502bc1fc2382394b39d89dd62c1a75e81d97",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
