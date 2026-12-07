@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "be8be2e8_dde3d6a1",
+        "filename": "README.md",
+        "patchSetId": 5
+      },
+      "lineNbr": 620,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T15:10:11Z",
+      "side": 1,
+      "message": "Wording nit: with juniper+arista both enabled the flag is not actually required, the dispatcher silently picks the legacy-owning plugin (switch.py:87-90), which may be the wrong vendor for the switch being queried. Suggest: \"pass the vendor of the switch you are querying\".",
+      "revId": "f67345a275a1b48355e15df1428e78b05331bf1d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "36a4b9c1_d86d2883",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 543,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T15:10:11Z",
+      "side": 1,
+      "message": "Minor: when the nic{index+1} fallback collides with an existing interface name (e.g. an existing nic2 plus MAC-like LLDP port-ids), the MAC is skipped with a warning instead of falling through to the next free nicN. Harmless, just surprising on a first run.",
+      "revId": "f67345a275a1b48355e15df1428e78b05331bf1d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8e219b30_39a1db57",
+        "filename": "src/quads/plugins/dispatchers/switch.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T15:10:11Z",
+      "side": 1,
+      "message": "Selection failures also read as an empty switch: no plugin enabled, an unknown --interface-switch-vendor, and an ambiguous multi-plugin set all return [] here (and at 83, 90), so action_discover_hosts logs \"No hosts discovered on switch X\" and exits 0 (cli.py:445-447) while --apply silently no-ops: the exact case the failure propagation at 95-98 was added to prevent. Suggest raising from the dispatcher for these choice errors (map them to a nonzero exit + clear message) so a typo\u0027d vendor or an unconfigured plugin set never reports as an empty switch. The legacy-owner fallback at 87-90 also silently picks juniper when juniper+arista are both enabled, even if the queried switch is Arista, which drives the wrong commands.",
+      "revId": "f67345a275a1b48355e15df1428e78b05331bf1d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dffd05bc_b0c341f8",
+        "filename": "src/quads/plugins/interfaces/switch.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T15:10:11Z",
+      "side": 1,
+      "message": "run_cmd returns (False, errors) on a nonzero exit or any stderr (ssh_helper.py:69-73) and logs through its own logger, but here lldp_ok/fdb_ok only decide whether [] is parsed, so a command that ran yet failed is indistinguishable from a switch with no hosts: the CLI exits 0 with \"No hosts discovered\" and --apply no-ops. Connect failures raise (82-88), command failures do not, which contradicts the comment above. Suggest logging the errors and raising (or marking rows \"query failed\") when either command is not-ok. Also no test in test_switch_discovery.py exercises the (False, ...) branch; add one.",
+      "revId": "f67345a275a1b48355e15df1428e78b05331bf1d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
