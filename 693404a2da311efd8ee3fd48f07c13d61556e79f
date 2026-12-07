@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e17e1c9d_df4a54c7",
+        "filename": "src/quads/web/static/js/main.js",
+        "patchSetId": 4
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T13:24:16Z",
+      "side": 1,
+      "message": "Confirmed: `reduceMotion` is read per click and the instant branch matches what reduced-motion users had before the override. No issues on this patchset.",
+      "revId": "693404a2da311efd8ee3fd48f07c13d61556e79f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
