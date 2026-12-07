@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ade9d037_850ca696",
+        "filename": "src/quads/web/static/css/main.css",
+        "patchSetId": 2
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T12:55:38Z",
+      "side": 1,
+      "message": "Worth knowing: this rule is app-wide, so it also drops Bootstrap\u0027s smooth glide from the Go-to-top button (topFunction sets scrollTop directly, which the previous smooth behavior animated). If the glide was a feature, the override could be scoped to pages with #hash targets; if instant is fine everywhere, no action.",
+      "revId": "0f27cfc09cab1d53952bbb56ef241e770e55ee27",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
