@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7d2d6952_765737db",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 441,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T15:36:20Z",
+      "side": 1,
+      "message": "Nit: this new branch is untested at the CLI level. The SSHHelperException branch has test_action_failed_query_raises_clean_error, but nothing asserts that a SwitchDiscoveryError from the dispatcher surfaces as CliException here. A one-test addition (disp.discover AsyncMock side_effect\u003dSwitchDiscoveryError(...)) would pin the mapping that the whole PS5/PS6 issue was about. Suggesting, not blocking: the dispatcher raises themselves are well tested.",
+      "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "25855792_071ceffa",
+        "filename": "src/quads/cli/parser.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 659,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-07T15:36:20Z",
+      "side": 1,
+      "message": "Nit: with the multi-plugin case now raising (and the vendor being required), this help text understates the flag. Suggest: \"Switch vendor for plugin routing; required when multiple switch plugins are enabled (e.g. juniper, arista)\" so --help matches the README note.",
+      "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
