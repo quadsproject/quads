@@ -139,6 +139,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "0ad69dd8_c4005479",
+        "filename": "src/quads/web/blueprints/visual.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T11:10:10Z",
+      "side": 1,
+      "message": "Fixed in PS7: the loop wraps open() in try/except OSError and continues (visual.py:38-48), so the recursive basename falls through to 404. Pinned by test_visuals_route_skips_graph_subdir_basename, re-verified on PS8 by reverting the handler, which fails the test (500 !\u003d 404). Resolving per your PS7/PS8 verification; reopen if anything remains.",
+      "parentUuid": "dda5ffc0_86a3ea07",
+      "revId": "9015e6e900517f37aca3d55ebfa390f6868ff372",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "d82193c4_c6301ba2",
         "filename": "tests/tools/test_allocation_graph.py",
         "patchSetId": 5
