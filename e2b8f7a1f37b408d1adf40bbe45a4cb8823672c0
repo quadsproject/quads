@@ -36,6 +36,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7d891b9e_f414718e",
+        "filename": "src/quads/web/blueprints/visual.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T13:21:48Z",
+      "side": 1,
+      "message": "Verified on PS9: except FileNotFoundError is in, and a chmod-000 top-level file probed through the web app test client now surfaces as a 500, while the subdir-basename skip still passes its regression test. All 25 tools+web tests green. Thanks.",
+      "parentUuid": "33c5fb85_bf084487",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "057c8fa1_42198da7",
@@ -71,6 +89,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fe5c5906_2456d124",
+        "filename": "tests/cli/test_regen.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T13:21:48Z",
+      "side": 1,
+      "message": "Verified on PS9: with a dest typo applied to parser.py:775-781 the test now fails at this assertion (action\u003dNone) before any API call, so the silent no-op is gone. Thanks.",
+      "parentUuid": "057c8fa1_42198da7",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bef7b9fa_d6c18bac",
@@ -101,6 +137,24 @@
       "writtenOn": "2026-12-08T13:03:10Z",
       "side": 1,
       "message": "Done in PS9: added assert \u0027title\u003d\"Assignment \u0027 in html to test_render_escapes_text_and_builds_ticket_link. Dropping title\u003d\"{title}\" from _render_row now fails the suite, pinning the bar\u0027s hover title that docs/quads-workflow.md promises.",
+      "parentUuid": "bef7b9fa_d6c18bac",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "038452b3_9f980d04",
+        "filename": "tests/tools/test_allocation_graph.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T13:21:48Z",
+      "side": 1,
+      "message": "Verified on PS9: dropping title\u003d\"{title}\" from _render_row now fails test_render_escapes_text_and_builds_ticket_link, pinning the hover promise. Thanks.",
       "parentUuid": "bef7b9fa_d6c18bac",
       "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
