@@ -89,6 +89,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "b6214263_d53cc4e8",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 481,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:26Z",
+      "side": 1,
+      "message": "Fixed: seen_macs/seen_names guards in _apply_discovered, covered by test_apply_skips_duplicate_mac_on_multiple_ports and test_apply_skips_name_collision_after_nic_swap. Removing the seen_macs check in a scratch worktree fails the former (2 creates instead of 1).",
+      "parentUuid": "c79e4820_8d2d22fb",
+      "revId": "40ed732b713bf26f0b3f602888bf2ba8ba397072",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "3c8cb2d0_20907ad3",
         "filename": "src/quads/cli/cli.py",
         "patchSetId": 2
