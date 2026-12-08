@@ -3,6 +3,23 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "e9ccecce_44ab136a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T11:45:15Z",
+      "side": 1,
+      "message": "retrigger",
+      "revId": "3521c6ad3409c10564c81d665511fb4e58acc04e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "dab05814_01807203",
         "filename": "src/quads/cli/cli.py",
         "patchSetId": 7
