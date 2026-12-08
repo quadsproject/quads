@@ -85,6 +85,24 @@
       "message": "run_cmd returns (False, errors) on a nonzero exit or any stderr (ssh_helper.py:69-73) and logs through its own logger, but here lldp_ok/fdb_ok only decide whether [] is parsed, so a command that ran yet failed is indistinguishable from a switch with no hosts: the CLI exits 0 with \"No hosts discovered\" and --apply no-ops. Connect failures raise (82-88), command failures do not, which contradicts the comment above. Suggest logging the errors and raising (or marking rows \"query failed\") when either command is not-ok. Also no test in test_switch_discovery.py exercises the (False, ...) branch; add one.",
       "revId": "f67345a275a1b48355e15df1428e78b05331bf1d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "68192682_4849c0f5",
+        "filename": "src/quads/plugins/interfaces/switch.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:35Z",
+      "side": 1,
+      "message": "Fixed on PS6: _discover_from_tables raises SSHHelperException naming the failing command and embedding stderr when either query fails or exits nonzero. Covered by test_discover_raises_when_command_fails (mutation-verified).",
+      "parentUuid": "dffd05bc_b0c341f8",
+      "revId": "f67345a275a1b48355e15df1428e78b05331bf1d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
