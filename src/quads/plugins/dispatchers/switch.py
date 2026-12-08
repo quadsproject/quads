@@ -7,6 +7,12 @@ from quads.plugins.manager import PluginManager, get_plugin_manager
 logger = logging.getLogger(__name__)
 
 
+class SwitchDiscoveryError(Exception):
+    """No switch plugin could be selected to query a switch: none enabled, an
+    unknown vendor, or an ambiguous multi-plugin set. Distinct from an SSH query
+    failure so the CLI exits nonzero instead of reporting an empty switch."""
+
+
 class SwitchDispatcher(BaseDispatcher[SwitchPlugin]):
     def __init__(self, plugin_manager: PluginManager):
         super().__init__(plugin_manager, SwitchPlugin, "Switch")
@@ -69,6 +75,35 @@ class SwitchDispatcher(BaseDispatcher[SwitchPlugin]):
                 all_ok = False
 
         return all_ok
+
+    async def discover(self, switch_ip: str, switch_vendor: Optional[str] = None) -> list:
+        plugins = list(self.get_all_plugins())
+        if not plugins:
+            raise SwitchDiscoveryError("No switch plugin enabled; enable one to discover hosts")
+
+        if switch_vendor:
+            plugin = next((p for p in plugins if p.name == switch_vendor), None)
+            if not plugin:
+                raise SwitchDiscoveryError(f"No enabled switch plugin named '{switch_vendor}'")
+        elif len(plugins) == 1:
+            plugin = plugins[0]
+        else:
+            # Which plugin speaks to the switch at switch_ip can't be guessed from
+            # plugin order or legacy-interface ownership, so make the caller name
+            # the vendor rather than silently query the wrong one.
+            names = ", ".join(sorted(p.name for p in plugins))
+            raise SwitchDiscoveryError(
+                f"Multiple switch plugins enabled ({names}); pass --interface-switch-vendor "
+                "with the vendor of the switch you are querying"
+            )
+
+        logger.info("Discovering hosts on switch %s via %s", switch_ip, plugin.name)
+        try:
+            return await plugin.discover(switch_ip)
+        except Exception as e:
+            # Propagate so the CLI exits nonzero instead of reporting "no hosts".
+            logger.error("Failed to discover hosts on %s via %s: %s", switch_ip, plugin.name, e)
+            raise
 
     async def ls_config(self, cloud: str, all: bool = False) -> bool:
         plugins = self.get_all_plugins()
