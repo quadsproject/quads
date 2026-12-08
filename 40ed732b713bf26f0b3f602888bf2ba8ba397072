@@ -52,6 +52,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9c6d8593_0ee8c3df",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 440,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:24Z",
+      "side": 1,
+      "message": "Fixed on PS6: run_cmd failures now raise SSHHelperException naming the command and embedding stderr (interfaces/switch.py _discover_from_tables), and action_discover_hosts maps it to CliException, exit 2. Covered by test_action_failed_query_raises_clean_error; reverting the raise in a scratch worktree fails exactly that test.",
+      "parentUuid": "9e2c4834_7ef35c2b",
+      "revId": "40ed732b713bf26f0b3f602888bf2ba8ba397072",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c79e4820_8d2d22fb",
