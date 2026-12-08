@@ -139,6 +139,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "61a77661_ad1dfeee",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 522,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:28Z",
+      "side": 1,
+      "message": "Fixed: discovery rows are stamped switch_vendor\u003d\u003cdiscovering plugin name\u003e, and the update path migrates a NULL switch_vendor to the discovering plugin. Verified in test_apply_updates_matching_mac_and_creates_new.",
+      "parentUuid": "a97dd13d_02989251",
+      "revId": "40ed732b713bf26f0b3f602888bf2ba8ba397072",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8733c2c6_5bdbf12d",
