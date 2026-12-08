@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "865d4dc1_d8c240a8",
+        "filename": "src/quads/tools/allocation_graph.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T11:10:14Z",
+      "side": 1,
+      "message": "Confirmed intentional: fixed-height lanes with the host count and per-model breakdown in the label gutter. Anchors: the code comment at allocation_graph.py:26-30 (360px blocks / mile-long pages at lab scale motivated the rework), the commit message (\"fixed-height lane ... positioned and sized by its dates only\"), and docs/quads-workflow.md:72. Noted on issue #105 so the tracker matches: https://github.com/quadsproject/quads/issues/105#issuecomment-7514929334. Resolving; reopen if vertical sizing should still be weighed as an option.",
+      "parentUuid": "f77b5d4e_9b33d71e",
+      "revId": "73c4f8eb1f822449ba9ee4068438d38c32b986c1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "60f3c664_c9593ed9",
         "filename": "tests/tools/test_allocation_graph.py",
         "patchSetId": 7
