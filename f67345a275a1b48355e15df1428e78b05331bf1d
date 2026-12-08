@@ -52,6 +52,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "216e306f_3049b59c",
+        "filename": "src/quads/plugins/dispatchers/switch.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:34Z",
+      "side": 1,
+      "message": "Fixed on PS6: all three selection failures raise SwitchDiscoveryError, which the CLI maps to CliException (exit 2). Reverting the raises in a scratch worktree fails test_dispatcher_no_plugins_raises, test_dispatcher_unknown_vendor_raises, and test_dispatcher_multiple_requires_vendor.",
+      "parentUuid": "8e219b30_39a1db57",
+      "revId": "f67345a275a1b48355e15df1428e78b05331bf1d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dffd05bc_b0c341f8",
