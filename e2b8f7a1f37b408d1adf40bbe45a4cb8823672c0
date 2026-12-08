@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6fe3006e_7cca0723",
+        "filename": "src/quads/web/blueprints/visual.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-08T13:03:10Z",
+      "side": 1,
+      "message": "Done in PS9: narrowed to except FileNotFoundError, so the loop only swallows the intended case — a get_file_paths basename from a subdir (e.g. graph/allocation-graphic.html) or a dangling symlink, both of which raise FileNotFoundError. An unreadable top-level file now surfaces loudly instead of a silent 404, matching index() and /graph. All four web route tests stay green.",
+      "parentUuid": "33c5fb85_bf084487",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "057c8fa1_42198da7",
@@ -35,6 +53,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "60bda045_3ede32ef",
+        "filename": "tests/cli/test_regen.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-08T13:03:10Z",
+      "side": 1,
+      "message": "Done in PS9: added assert cli_parser.parse_args([\"--regen-graph\"]).action \u003d\u003d \"regen_graph\" to test_regen_graph, following the argv-parse convention in tests/cli/test_interface.py. A dest/const typo in parser.py:775-781 now fails the test instead of making --regen-graph a silent no-op.",
+      "parentUuid": "057c8fa1_42198da7",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bef7b9fa_d6c18bac",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-08T11:10:08Z",
       "side": 1,
       "message": "Nothing pins the bar\u0027s hover title, but docs/quads-workflow.md:72 promises \"full details on hover\": dropping title\u003d\"{title}\" from _render_row passes the whole suite (25/25, mutation-verified on PS8), and _block_details has exactly this one call site feeding it. A one-line assertion in the style of this file\u0027s existing class checks, e.g. self.assertIn(\u0027title\u003d\"Assignment \u0027, body), closes it. Non-blocking.",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4c20c92d_f4f5b3c2",
+        "filename": "tests/tools/test_allocation_graph.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-08T13:03:10Z",
+      "side": 1,
+      "message": "Done in PS9: added assert \u0027title\u003d\"Assignment \u0027 in html to test_render_escapes_text_and_builds_ticket_link. Dropping title\u003d\"{title}\" from _render_row now fails the suite, pinning the bar\u0027s hover title that docs/quads-workflow.md promises.",
+      "parentUuid": "bef7b9fa_d6c18bac",
       "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
