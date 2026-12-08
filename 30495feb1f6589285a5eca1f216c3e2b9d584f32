@@ -18,6 +18,57 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf7aab7a_3f8b0330",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 446,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:36Z",
+      "side": 1,
+      "message": "socket.gaierror from a typo\u0027d/unresolvable --switch-ip and SSHException from exec_command on a dead session escape this except: SSHHelper.connect catches only (SSHException, TimeoutError) and run_cmd has no handler, so they surface as a raw traceback via main()\u0027s generic handler (exit 1) instead of this clean CliException path (exit 2). The pre-existing configure/modify/verify flows do not traceback on the same input (the dispatcher wraps them in a broad except Exception), so this is new to the discovery surface. validators/environment.py catches the same class set at its own call site. Suggest handling them in _discover_from_tables (re-raise as SSHHelperException), or normalizing (OSError, SSHException) in SSHHelper as a follow-up.",
+      "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0d72cca9_da1091fc",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 465,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:36Z",
+      "side": 1,
+      "message": "The \"--apply requires --host\" guard sits after the empty-switch early return, so the same malformed command exits 2 on a populated switch and 0 on an empty one. Hoisting the guard above \"if not rows\" makes the usage error independent of remote state. Non-blocking.",
+      "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4f46c8d5_cb9921e7",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 580,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:36Z",
+      "side": 1,
+      "message": "create_interface (here) and update_interface (line 533) return 4xx Responses silently: QuadsBase.post/patch raise only on 500/400, and check_access returns 401 (invalid/rotated credentials, unknown user) and 403 (disabled account, non-admin role) as plain Responses - no errorhandler converts them, they are returns, not aborts. With dead credentials this logs \"Created interface ...\", counts it, prints \"Applied to X: N created, N updated, N unchanged\" and exits 0 while nothing was written (reproduced end-to-end against a live server with a rotated password; the same run with the correct password applied the writes). GET /hosts/\u003chostname\u003e is unauthenticated, so the get_host preflight succeeds and the flow proceeds to the silent writes. Suggested fix here: check response.status_code at both call sites (success is 201 for POST, 200 for PATCH) and warn + skip counting, mirroring the adjacent except (APIServerException, APIBadRequest) branches. Raising on 4xx in QuadsBase.post/patch would also fix --add-interface/--mod-interface but flips ~20 existing call sites from exit 0 to exit 2 - better as a separate follow-up.",
+      "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "25855792_071ceffa",
@@ -31,6 +82,23 @@
       "writtenOn": "2026-12-07T15:36:20Z",
       "side": 1,
       "message": "Nit: with the multi-plugin case now raising (and the vendor being required), this help text understates the flag. Suggest: \"Switch vendor for plugin routing; required when multiple switch plugins are enabled (e.g. juniper, arista)\" so --help matches the README note.",
+      "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b6a18342_99ed49e7",
+        "filename": "tests/plugins/test_switch_discovery.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:36Z",
+      "side": 1,
+      "message": "Every run_cmd side_effect in this file is positional, so a typo\u0027d command string (\"show lldp neighbors\", \"show ethernet-switching table\", \"show mac address-table\") passes the whole suite. On a real switch the failure is loud (SSHHelperException naming the command), but one assert on the run_cmd call args in the two join tests would move typo detection to CI. Non-blocking suggestion.",
       "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
