@@ -85,6 +85,24 @@
       "message": "`_parse_fdb` strips the logical unit at line 77 but this key keeps it, so on Junos that print `ge-0/0/0.0` in `show lldp neighbors` the neighbor keys never match the FDB\u0027s `ge-0/0/0`. Every row then comes back with `neighbor\u003dNone` and `name\u003dNone`: the report loses the names and `--apply` matches nothing for any host. A unit-suffixed fixture reproduces it (`No LLDP-identified NICs matched host ...`, zero creates). Keying on `tokens[0].split(\".\")[0]` aligns it with the FDB.",
       "revId": "0a9a52aca62dbed06709e7fa5020b24d351166a3",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "af5ab8df_8e4f0470",
+        "filename": "src/quads/plugins/builtin/switches/juniper.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:33Z",
+      "side": 1,
+      "message": "Same fix: unit stripped on both sides of the join; test_discover_matches_unit_suffixed_lldp.",
+      "parentUuid": "55adef68_0785646d",
+      "revId": "0a9a52aca62dbed06709e7fa5020b24d351166a3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
