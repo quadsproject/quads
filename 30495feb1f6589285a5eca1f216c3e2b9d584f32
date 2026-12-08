@@ -73,6 +73,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "ac5f6eef_e021b1f0",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 446,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-08T11:02:27Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6f20ebe3_e0020019",
+      "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0d72cca9_da1091fc",
         "filename": "src/quads/cli/cli.py",
         "patchSetId": 6
@@ -137,6 +155,24 @@
       "side": 1,
       "message": "Done in PS7: create_interface/update_interface now check response.ok and warn + skip counting on a non-2xx, so a 401/403 (rotated/bad credentials, non-admin) no longer prints \u0027N created/updated\u0027 and exits 0 while nothing was written. Covered by test_apply_does_not_count_writes_that_fail_authorization. Raising on 4xx in QuadsBase.post/patch left as the separate ~20-call-site follow-up you noted. Resolving.",
       "parentUuid": "4f46c8d5_cb9921e7",
+      "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a30a7570_033056be",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 580,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-08T11:02:27Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7397bd3e_6a7a2d29",
       "revId": "30495feb1f6589285a5eca1f216c3e2b9d584f32",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
