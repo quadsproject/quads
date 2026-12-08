@@ -37,6 +37,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "f3f16529_ee567a48",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 488,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:29Z",
+      "side": 1,
+      "message": "Same fix as the duplicate-MAC thread: seen_macs/seen_names guards, mutation-verified (reverting the guard fails test_apply_skips_duplicate_mac_on_multiple_ports).",
+      "parentUuid": "2bdccc5f_e49755aa",
+      "revId": "0a9a52aca62dbed06709e7fa5020b24d351166a3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "e3f5a2c7_ba091b77",
         "filename": "src/quads/cli/parser.py",
         "patchSetId": 3
