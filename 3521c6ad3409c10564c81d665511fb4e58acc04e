@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dab05814_01807203",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 518,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-08T10:58:29Z",
+      "side": 1,
+      "message": "seen_macs only protects the create path: a MAC already on the host that is learned on two ports hits this branch for both rows, so the same interface is updated twice and the last port wins. The comment at cli.py:504-507 says a second port learning the same MAC is skipped, which is not true for existing interfaces. Check seen_macs before this branch too, or narrow the comment.",
+      "revId": "3521c6ad3409c10564c81d665511fb4e58acc04e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ce1f1b9_c3e996fe",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 605,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-08T10:58:29Z",
+      "side": 1,
+      "message": "--apply still exits 0 when every write was rejected: this patchset makes the summary accurate, but the return at cli.py:470 is still 0, so a scripted onboarding run cannot tell a rotated-password 403 from a real success. Raising CliException (or returning nonzero) when any create/update was rejected would close it.",
+      "revId": "3521c6ad3409c10564c81d665511fb4e58acc04e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f837a13c_56a84b0e",
+        "filename": "src/quads/plugins/interfaces/switch.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-08T10:58:29Z",
+      "side": 1,
+      "message": "First full-table dumps through SSHHelper.run_cmd: its order (stderr to EOF, then recv_exit_status, then stdout) is the ordering paramiko\u0027s own recv_exit_status docs warn can deadlock when output exceeds the transport window (~2MB default). QUADS-scale tables are far below that, so non-blocking, but a follow-up reading both streams concurrently (or a larger window) would make very dense switches safe.",
+      "revId": "3521c6ad3409c10564c81d665511fb4e58acc04e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
