@@ -38,6 +38,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "e9af5ab9_1a27b829",
+        "filename": "src/quads/tools/allocation_graph.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-08T11:17:30Z",
+      "side": 1,
+      "message": "Confirmed intentional. Encoding host count as bar height produced 360px-tall blocks — a 200-host allocation dominated the page (tens of screens). The fixed-height lane keeps allocations uniform; host count and per-model breakdown now live in the always-visible gutter label, so the information is still conveyed, just not as height. Issue #105 has been updated to match the fixed-height lane + gutter count.",
+      "parentUuid": "f77b5d4e_9b33d71e",
+      "revId": "73c4f8eb1f822449ba9ee4068438d38c32b986c1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "60f3c664_c9593ed9",
         "filename": "tests/tools/test_allocation_graph.py",
         "patchSetId": 7

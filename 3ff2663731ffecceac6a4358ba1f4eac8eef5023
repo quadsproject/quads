@@ -54,6 +54,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "95c0c691_f3304022",
+        "filename": "docs/quads-workflow.md",
+        "patchSetId": 6
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-08T11:17:30Z",
+      "side": 1,
+      "message": "Done in PS7: the paragraph now describes the fixed-height, date-only lanes and the graph/ subdirectory path, dropping the block-height/360px/tooltip encoding. The commit message no longer claims blocks are sized by machine count.",
+      "parentUuid": "4c166108_eb06f447",
+      "revId": "3ff2663731ffecceac6a4358ba1f4eac8eef5023",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "99b75392_2238b5a8",
@@ -103,6 +121,24 @@
       "side": 1,
       "message": "Same fix, two patchsets running: try/except OSError + continue at visual.py:38-48 with the regression test test_visuals_route_skips_graph_subdir_basename; the mutation check (reverting the handler fails the test) re-verified on PS8. Resolving per your PS7/PS8 verification; reopen if anything remains.",
       "parentUuid": "99b75392_2238b5a8",
+      "revId": "3ff2663731ffecceac6a4358ba1f4eac8eef5023",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4894c071_91a2dcee",
+        "filename": "src/quads/web/blueprints/visual.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-08T11:17:30Z",
+      "side": 1,
+      "message": "Fixed in PS7: the /\u003cwhen\u003e loop wraps open() in try/except OSError: continue, so a recursively-listed graph/ basename that doesn\u0027t exist at the top level falls through to 404 instead of 500. os.walk is top-down, so a real top-level heatmap match is still served first. Covered by test_visuals_route_skips_graph_subdir_basename.",
+      "parentUuid": "39f0b6d1_58ca4dc8",
       "revId": "3ff2663731ffecceac6a4358ba1f4eac8eef5023",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
