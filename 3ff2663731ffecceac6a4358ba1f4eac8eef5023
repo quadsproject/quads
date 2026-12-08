@@ -36,6 +36,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "90013ddd_2fc37c87",
+        "filename": "docs/quads-workflow.md",
+        "patchSetId": 6
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T11:10:12Z",
+      "side": 1,
+      "message": "Addressed in PS7: the paragraph now reads \"one fixed-height lane whose bar is positioned and sized by its dates only (not by host count)\" with the graph/ path and /visual/graph URL (docs/quads-workflow.md:70-76), and the commit message matches (\"fixed-height lane ... positioned and sized by its dates only\"). Verified against PS8. Resolving; reopen if anything remains.",
+      "parentUuid": "0b956a32_6e253414",
+      "revId": "3ff2663731ffecceac6a4358ba1f4eac8eef5023",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "99b75392_2238b5a8",
@@ -66,6 +84,24 @@
       "writtenOn": "2026-11-13T16:58:25Z",
       "side": 1,
       "message": "Still open on PS6 (confirmed live: /visual/allocation-graphic.html and /visual/graphic return 500 while /visual/graph is fine). Smallest safe fix is to wrap the open() in this loop with try/except OSError: continue, mirroring the /graph route: get_file_paths walks into graph/ and yields the bare basename, so open(VISUAL_DIR/\u003cbasename\u003e) misses the graph/ segment and raises FileNotFoundError. continue is safe because os.walk is top-down, so a real top-level heatmap match is always served first; the alternatives (stop recursing, or return relative paths) break the dynamic_content /\u003cdirectory\u003e/\u003cpage\u003e caller.",
+      "parentUuid": "99b75392_2238b5a8",
+      "revId": "3ff2663731ffecceac6a4358ba1f4eac8eef5023",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f48f89c2_7c5914c2",
+        "filename": "src/quads/web/blueprints/visual.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T11:10:12Z",
+      "side": 1,
+      "message": "Same fix, two patchsets running: try/except OSError + continue at visual.py:38-48 with the regression test test_visuals_route_skips_graph_subdir_basename; the mutation check (reverting the handler fails the test) re-verified on PS8. Resolving per your PS7/PS8 verification; reopen if anything remains.",
       "parentUuid": "99b75392_2238b5a8",
       "revId": "3ff2663731ffecceac6a4358ba1f4eac8eef5023",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
