@@ -211,6 +211,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "316f3361_85866403",
+        "filename": "src/quads/plugins/builtin/switches/juniper.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T02:22:32Z",
+      "side": 1,
+      "message": "Fixed: both parsers strip the logical unit (split(\u0027.\u0027)[0]), so the LLDP key matches the FDB port on both sides. test_discover_matches_unit_suffixed_lldp and test_parse_lldp_strips_logical_unit.",
+      "parentUuid": "555bd423_12b6f516",
+      "revId": "40ed732b713bf26f0b3f602888bf2ba8ba397072",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "61d317d0_48da7d3e",
         "filename": "tests/plugins/test_switch_discovery.py",
         "patchSetId": 2
