@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33c5fb85_bf084487",
+        "filename": "src/quads/web/blueprints/visual.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T11:10:08Z",
+      "side": 1,
+      "message": "except OSError here converts an unreadable top-level visual file into a silent bare 404. The parent behavior was a 500 with a werkzeug traceback, index() still 500s on unreadable files, and /graph returns an explicit 404-with-description, so this loop is the only variant that swallows the error with no signal anywhere (nothing in the web package logs skips). Narrowing to except FileNotFoundError keeps the intended skip exactly (get_file_paths yields only file basenames; subdir matches and dangling symlinks both raise FileNotFoundError) and restores the loud failure: all four web tests stay green with the narrower except, verified on PS8. Non-blocking one-worder.",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "057c8fa1_42198da7",
+        "filename": "tests/cli/test_regen.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T11:10:08Z",
+      "side": 1,
+      "message": "test_regen_graph constructs the CLI directly, so the parser wiring at parser.py:775-781 is never exercised: a dest typo makes --regen-graph a silent no-op (exit 0, no graphic written, falls through to the default cloud listing; verified by running the real parser with the typo applied), and the dispatch assert at cli.py:124-130 only catches a const typo. One line closes both: self.assertEqual(cli_parser.parse_args([\u0027--regen-graph\u0027]).action, \u0027regen_graph\u0027), matching the argv-parse convention in tests/cli/test_interface.py:76-107. Non-blocking.",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bef7b9fa_d6c18bac",
+        "filename": "tests/tools/test_allocation_graph.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-08T11:10:08Z",
+      "side": 1,
+      "message": "Nothing pins the bar\u0027s hover title, but docs/quads-workflow.md:72 promises \"full details on hover\": dropping title\u003d\"{title}\" from _render_row passes the whole suite (25/25, mutation-verified on PS8), and _block_details has exactly this one call site feeding it. A one-line assertion in the style of this file\u0027s existing class checks, e.g. self.assertIn(\u0027title\u003d\"Assignment \u0027, body), closes it. Non-blocking.",
+      "revId": "e2b8f7a1f37b408d1adf40bbe45a4cb8823672c0",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
