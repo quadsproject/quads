@@ -33,6 +33,57 @@
       "message": "retrigger",
       "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0198b284_6e718b07",
+        "filename": "requirements.txt",
+        "patchSetId": 1
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-09T16:25:15Z",
+      "side": 1,
+      "message": "badfish\u003e\u003d1.11.0 is unreleased: PyPI latest is 1.10.1 (Dec 1) and the API this change needs is only in unmerged quadsproject/badfish#619. Until the release, pip install -r requirements.txt, setup.cfg:26 and rpm spec line 49 all fail to resolve; matches the quads-ci Build Failed on job 576.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b17d9a7_a006d4d3",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-09T16:25:15Z",
+      "side": 1,
+      "message": "Contract nit: after 1490 lines of vendored tests went away, nothing pins the plugin-to-package seam. A small test mocking badfish_factory and asserting the kwargs (incl. reboot\u003dFalse on set_bios_attribute) would catch the next signature drift. Verified against 1.10.1: these kwargs all exist today.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "400b71ce_70f6f9c4",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-09T16:25:15Z",
+      "side": 1,
+      "message": "clear_pending_bios() exists only in the vendored copy being deleted: badfish 1.10.1 has no such method and #619 does not add one. The rebuild flow calls it (src/quads/plugins/builtin/release/standard.py:443 via the dispatcher); on the package this raises AttributeError, the dispatcher\u0027s except turns it into False, and pending BIOS config is silently never cleared. Extend #619 or shim it.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
