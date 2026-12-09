@@ -4,7 +4,6 @@ source = src/quads/cli/cli.py
 [run]
 omit =
     tests/*
-    */badfish.py
     */cli/main.py
 
 [report]

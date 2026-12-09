@@ -46,6 +46,11 @@ Requires: git >= 2.1
 Requires: cronie >= 1.0
 Requires: policycoreutils-python-utils >= 3.5
 Requires: ipmitool >= 1.8.0
+# badfish is packaged for Fedora only; require it where it resolves and let
+# EL hosts provide it out-of-band (the plugin imports it lazily).
+%if 0%{?fedora}
+Requires: badfish >= 1.10.1
+%endif
 Requires: python3-paramiko >= 2.12
 Requires: python3-wtforms >= 2.2.0
 Requires: python3-pexpect >= 4.8.0
@@ -247,6 +252,13 @@ fi
 if [ "$1" -eq 2 ]; then
     mkdir -p /var/lib/rpm-state/%{name}
     touch /var/lib/rpm-state/%{name}/upgrade_pending
+    # idrac_interfaces.yml ships %config(noreplace), so an edited file keeps the
+    # old keys on upgrade. Migrate them to the scheme badfish derives
+    # ({type}_{blade}_{model}, no _interfaces suffix). Idempotent.
+    if [ -f /opt/quads/conf/idrac_interfaces.yml ]; then
+        sed -i -E 's/^(#?)(director|foreman)_([a-z0-9]+)_(b[0-9]+)_interfaces:/\1\2_\4_\3:/' /opt/quads/conf/idrac_interfaces.yml
+        sed -i -E 's/^(#?)([a-z0-9_]+)_interfaces:/\1\2:/' /opt/quads/conf/idrac_interfaces.yml
+    fi
 fi
 
 if [ "$1" -eq 1 ]; then
