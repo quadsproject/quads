@@ -85,6 +85,24 @@
       "message": "Still stands at PS8 (re-verified): with the model at limit, the capacity here reads 0 regardless of the new window, so a PATCH that only shortens or moves the window within the same occupancy is rejected. Comparing the new overlap count with the current one (both excluding this schedule) would let occupancy-neutral edits through while still gating real growth.",
       "revId": "af379edf1e689579d402a5c1edbc1a92ddf9e71c",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "045b63aa_4c58aebd",
+        "filename": "src/quads/server/blueprints/schedules.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 581,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T18:32:18Z",
+      "side": 1,
+      "message": "Fixed in PS9: the PATCH gate now rejects only a real increase - the new window must both fill the model pool and overlap a host the current window does not (ScheduleDao.ss_model_overlap_hosts over both windows, each excluding this schedule). A model at or over its limit (percentage lowered after the fact) accepts occupancy-neutral shortens and moves - your 6018R shorten case is pinned by test_ssm_model_limit_patch_neutral_edit_allowed, which fails on PS8 - while growth into a fuller window is still rejected (test_ssm_model_limit_patch_window_rejected) and so is a same-count swap onto a differently clustered window that would exceed the cap (test_ssm_model_limit_patch_disjoint_overlap_swap_rejected, which a count-based gate would let through). Rebased onto current development.",
+      "parentUuid": "1ab70345_64570ae4",
+      "revId": "af379edf1e689579d402a5c1edbc1a92ddf9e71c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
