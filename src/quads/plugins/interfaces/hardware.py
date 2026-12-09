@@ -14,6 +14,14 @@ class HardwarePlugin(BasePlugin):
         """
         pass
 
+    async def teardown(self) -> None:
+        """Release any resources (e.g. authenticated sessions) held since init().
+
+        Default is a no-op for stateless plugins; override when init() opens a
+        session that must be closed.
+        """
+        return None
+
     async def change_boot(self, boot_order: str, interfaces_path: str) -> bool:
         """
         Change the boot order configuration.
