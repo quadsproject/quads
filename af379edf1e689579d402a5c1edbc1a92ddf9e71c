@@ -18,6 +18,23 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "2b8ec096_593e5869",
+        "filename": "src/quads/config.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-09T03:19:07Z",
+      "side": 1,
+      "message": "Still stands at PS8, re-verified by running the normalizer: ssm_model_limit_default \"60%\" yields 100 with zero log output, while a malformed per-model value warns at config.py:157. One logger.warning in the except block would make a typo in the global default visible instead of silently disabling the pool.",
+      "revId": "af379edf1e689579d402a5c1edbc1a92ddf9e71c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "ce355eec_2d0764a5",
@@ -31,6 +48,23 @@
       "writtenOn": "2026-11-02T20:14:58Z",
       "side": 1,
       "message": "This gate fires on any PATCH that includes start or end, even when the new window uses less of the pool than the old one. `ssm_remaining_capacity` excludes only this schedule, so when the model is already at or above the limit (the usual way to get there is lowering `ssm_model_limit` after the fact) the capacity is 0 regardless of the new window, and a user who only wants to shorten their self-schedule is refused until the schedule expires or the admin raises the percentage. Comparing the overlap count for the new window against the count for the current window, and rejecting only an increase, would avoid that.",
+      "revId": "af379edf1e689579d402a5c1edbc1a92ddf9e71c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1ab70345_64570ae4",
+        "filename": "src/quads/server/blueprints/schedules.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 581,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-09T03:19:07Z",
+      "side": 1,
+      "message": "Still stands at PS8 (re-verified): with the model at limit, the capacity here reads 0 regardless of the new window, so a PATCH that only shortens or moves the window within the same occupancy is rejected. Comparing the new overlap count with the current one (both excluding this schedule) would let occupancy-neutral edits through while still gating real growth.",
       "revId": "af379edf1e689579d402a5c1edbc1a92ddf9e71c",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
