@@ -52,6 +52,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "0184163d_245f356e",
+        "filename": "requirements.txt",
+        "patchSetId": 1
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "Corroborating, with the root cause: this pin can never resolve as things stand, not just \"1.11.0 isn\u0027t released yet\". badfish publishes via python-semantic-release (v9.15.0, default Angular parsing - no commit_parser override in its pyproject.toml), and the PR that would carry the API this change needs (#619) contains only fix: and test: commits. master merges via merge commits and the PR title itself is \"fix: Quads alignment\", so merge/squash/rebase all keep the type: even merged, #619 ships at most v1.10.2. There are no unreleased feat: commits, and the PyPI publish workflow only runs on push to master, so no other route exists.\n\nUnblocking this needs the feature commit retitled feat: (or a hand version bump) and a 1.11.0 release on PyPI; the rpm spec\u0027s Requires: badfish \u003e\u003d 1.11.0 rides the same release.",
+      "parentUuid": "0198b284_6e718b07",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "1b17d9a7_a006d4d3",
@@ -69,6 +87,109 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c5dbcba7_00bfaaa8",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "Agreed. When the pin resolves, the cheapest sufficient pin is one mock-badfish_factory test asserting the exact construction kwargs (including reboot\u003dFalse on set_bios_attribute) and return propagation per passthrough method (mock boot_to_type returning False, assert the plugin returns False) - kwargs alone would not have caught the boot_to_type case at line 108.",
+      "parentUuid": "1b17d9a7_a006d4d3",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1df9cf67_f4104bf5",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "Two power-state read regressions in the package feeding the reboot/power paths:\n\n- get_power_state calls get_json(system_uri, _continue\u003dTrue). With _continue\u003dTrue, get_raw returns None on the first connection error without retrying, and the @alru_cache on get_json stores that None for the instance lifetime - one transient blip during a reboot window (routine, since the BMC is resetting) permanently yields \"Down\", which feeds the reboot_server fall-through in the thread at line 113. This is a cached failure, distinct from the cached stale success at line 144.\n- set_power_state(\"off\"): `if not _response and state.lower() \u003d\u003d \"off\": warning(\"appears to be already set to \u0027off\u0027\"); return` (package main.py:789-791) - the GET failed, the state is unknown, and the plugin/dispatcher convert that into success. The vendored copy raised on a failed GET and only short-circuited when the response\u0027s PowerState was actually off. Route: power_off_host (standard.py:371-377, move back to default cloud) with a BMC that went unreachable after init - the host stays on while the move completes and is recorded.\n\nFix in badfish: don\u0027t cache None (or retry before returning it), and raise on a failed GET in set_power_state.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "02d6bfc8_26364393",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "One-line fix in this patch: the wrapper discards the package\u0027s return value. The vendored boot_to raised BadfishException when check_device failed, so `await ...; return True` was safe; the package\u0027s boot_to returns False instead (main.py:1490-1499), which this wrapper converts to True.\n\nWhen the interfaces yml\u0027s first entry isn\u0027t among the host\u0027s current boot devices - reachable whenever host_obj.bootmode is empty so _ensure_bootmode skips reconciliation - the one-time PXE boot is never set, yet reboot_for_rebuild (standard.py:567) and the environment validator (validators/environment.py:185) proceed on True and the rebuild is recorded as successful.\n\nFix: `return await self.badfish.boot_to_type(host_type, interfaces_path)` - the except BadfishException clause stays as-is.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1c7caa4d_263ab732",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "The package\u0027s reboot_server ends with an unconditional return True (main.py:1394), so both QUADS checks that consume it - standard.py:499 (BootMode reboot) and standard.py:574 (reboot_for_rebuild) - are dead. Concretely, in the graceful\u003dFalse path this patch always uses:\n- the ForceOff result is ignored;\n- the \"host is off\" check is polling_host_state(\"Down\", False), which polls until get_power_state() returns anything other than \"Down\" - it succeeds as soon as the BMC answers, not when the host is off (a failed GET returns \"Down\");\n- a refused power-on (409, host still on) is only logged;\n- and if the entry get_power_state itself fails, neither the \"on\" nor \"off\" branch matches, no reset is sent at all, and it still returns True.\n\nThe vendored copy returned False on an unreachable BMC, a refused ForceOff, a host that never powered off, and a refused power-on (vendored:1093-1150). Net effect: a move can be recorded as built with the host never having rebooted.\n\nFix in badfish: port the vendored verification - treat \"Down\" as failure, check send_reset results, poll for \"Off\", verify power-on, return False on failure.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49c94866_27c99857",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "The package\u0027s get_json is @alru_cache(maxsize\u003d64) with no TTL, and nothing in the package ever clears it - the only cache clears are get_request.cache_clear() (a different cache) at main.py:1156/1657, unreachable on this path since patch_bios is called with insist\u003dFalse. This call PATCHes /Bios/Settings while the readers GET it, and one Badfish instance spans the whole per-host rebuild (the dispatcher re-inits per host; the move loop holds it under the shared semaphore), so:\n\n_read_bootmode caches GET /Systems/\u003cid\u003e/Bios -\u003e this PATCH succeeds -\u003e reboot_server -\u003e _wait_for_bootmode polls get_bios_attribute(\"BootMode\"), which hits the same cache key and returns the pre-change value forever -\u003e the 600s poll times out, the job queue is cleared, and the rebuild fails. Every Dell rebuild that needs to change BootMode fails this way, deterministically.\n\nIt also poisons _settle_pending_bootmode: after clear_pending_bios (once ported), the settle loop polls the cached pre-clear pending value and aborts. The vendored copy\u0027s get_request is uncached, so this is a migration regression.\n\nFix in badfish: clear get_json\u0027s cache on BIOS writes (patch_bios success branch: self.http_client.get_json.cache_clear()) and after ClearPending.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0275aa1_fd77075c",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "Two patch_bios error-path regressions vs the vendored copy, both turning failed BIOS writes into silent successes on this path:\n\n- 503: `if status_code \u003d\u003d 503 and i - 1 !\u003d self.retries:` (package main.py:1570) - with `for i in range(self.retries)`, i - 1 is never equal to retries, so every 503 does continue; after 15 rapid PATCHes the loop ends and patch_bios returns None without raising. The vendored guard was `i + 1 !\u003d self.retries` (vendored:1281), which falls through to error_handler on the last attempt. The same i - 1 bug exists in the package\u0027s set_nic_attribute (main.py:3226).\n- 400 with insist\u003dFalse (this call\u0027s path): the vendored copy read the body for \"already committed\", compared the pending attributes against the request, and treated a matching staged config as success (vendored:1264-1285); the package goes straight to error_handler -\u003e raise, so a host left with a staged BootMode job - exactly what a _wait_for_bootmode timeout leaves behind - hard-fails where the vendored copy proceeded.\n\nEither way set_bios_attribute -\u003e plugin returns True, _apply_bootmode_with_retry believes the stage succeeded, reboots, and the poll times out. Fix in badfish: restore i + 1 and port the 400/\"already committed\" recovery.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "400b71ce_70f6f9c4",
@@ -82,6 +203,41 @@
       "writtenOn": "2026-12-09T16:25:15Z",
       "side": 1,
       "message": "clear_pending_bios() exists only in the vendored copy being deleted: badfish 1.10.1 has no such method and #619 does not add one. The rebuild flow calls it (src/quads/plugins/builtin/release/standard.py:443 via the dispatcher); on the package this raises AttributeError, the dispatcher\u0027s except turns it into False, and pending BIOS config is silently never cleared. Extend #619 or shim it.",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f8539e0_9e617a2e",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "Confirmed, and all three trigger paths are reachable in the rebuild flow, each aborting the host\u0027s rebuild via prepare_host_hardware -\u003e False:\n1. a pending BootMode differing from host_obj.bootmode on entry (_ensure_bootmode, standard.py:481-486) - QUADS itself creates this state whenever a previous reboot or a _wait_for_bootmode timeout leaves a staged config behind;\n2. a failed first set_bios_attribute (_apply_bootmode_with_retry, standard.py:455-458) - the conflicting-staged-job scenario the retry exists for;\n3. re-staged pending after a clear (_settle_pending_bootmode, standard.py:544-547).\n\nOne detail worth knowing: the AttributeError escapes the plugin\u0027s except BadfishException and is swallowed by the dispatcher\u0027s broad except, so the only trace is the \"Failed to clear pending BIOS configuration\" log line.\n\nPreferred fix: port the vendored implementation into badfish (vendored lines 997-1013: POST {root_uri}{bios_uri}/Actions/Oem/DellManager.ClearPending with RAC1035 \u003d nothing to clear and SYS011 \u003d busy handling) - it rides the same 1.11.0 release the pin already forces. A QUADS-side shim via the package\u0027s public root_uri/bios_uri/post_request seams would work, but is only worth it if the release stalls.",
+      "parentUuid": "400b71ce_70f6f9c4",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce00974d_069d9647",
+        "filename": "src/quads/plugins/dispatchers/hardware.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T20:07:46Z",
+      "side": 1,
+      "message": "Follow-up, not a gate: this is the only teardown() call site, so after the last host of a move the final iDRAC session stays open until process exit. Strictly better than the parent, which released nothing - not holding this against the change. A `finally: await self.hardware_dispatcher.teardown()` at the end of the move/rebuild flow (standard.py, untouched by this diff) would close it; happy to see it in a follow-up PS.",
       "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
