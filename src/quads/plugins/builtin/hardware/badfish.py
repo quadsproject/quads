@@ -1,5 +1,6 @@
 from quads.plugins.interfaces.hardware import HardwarePlugin
-from quads.tools.external.badfish import Badfish, badfish_factory, BadfishException
+from badfish.main import Badfish, badfish_factory
+from badfish.helpers.exceptions import BadfishException
 from quads.plugins.manager import PluginManager
 from typing import Optional
 
@@ -34,16 +35,24 @@ class BadfishHardwarePlugin(HardwarePlugin):
         try:
             self.badfish = await badfish_factory(
                 f"mgmt-{host}",
-                rack,
-                uloc,
-                blade,
                 self.username,
                 self.password,
-                propagate=True,
+                _logger=self.logger,
+                _insecure=True,
+                _progress_disabled=True,
+                _rack=rack,
+                _uloc=uloc,
+                _blade=blade,
             )
         except BadfishException as e:
             self.logger.error(f"Failed to initialize Badfish for {self.host}: {e}")
             raise
+
+    async def teardown(self) -> None:
+        """Release the iDRAC Redfish session held by this plugin, if any."""
+        if self.badfish:
+            await self.badfish.delete_session()
+            self.badfish = None
 
     async def change_boot(self, boot_order: str, interfaces_path: str) -> bool:
         """Change the boot order configuration"""
@@ -130,7 +139,9 @@ class BadfishHardwarePlugin(HardwarePlugin):
             return False
 
         try:
-            await self.badfish.set_bios_attribute(attributes)
+            # QUADS sequences its own reboots during rebuild; don't let the
+            # library reboot as a side effect of applying BIOS attributes.
+            await self.badfish.set_bios_attribute(attributes, reboot=False)
             return True
         except BadfishException as e:
             self.logger.error(f"Failed to set BIOS attributes {attributes}: {e}")

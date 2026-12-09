@@ -46,6 +46,7 @@ Requires: git >= 2.1
 Requires: cronie >= 1.0
 Requires: policycoreutils-python-utils >= 3.5
 Requires: ipmitool >= 1.8.0
+Requires: badfish >= 1.10.1
 Requires: python3-paramiko >= 2.12
 Requires: python3-wtforms >= 2.2.0
 Requires: python3-pexpect >= 4.8.0

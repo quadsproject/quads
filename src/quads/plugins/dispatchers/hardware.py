@@ -24,6 +24,9 @@ class HardwareDispatcher(SinglePluginDispatcher[HardwarePlugin]):
             plugin_config = self.plugin_manager.config.get("plugins", {}).get(
                 self._default_plugin.name if self._default_plugin else "badfish", {}
             )
+            # Release a prior runtime plugin's session before replacing it so a
+            # re-init on a new host doesn't leak the previous iDRAC session.
+            await self.teardown()
             self._runtime_plugin = plugin_class(plugin_config)
             if not self._runtime_plugin.initialize(self.plugin_manager):
                 logger.error(f"Failed to initialize {plugin_class.__name__}")
@@ -35,6 +38,14 @@ class HardwareDispatcher(SinglePluginDispatcher[HardwarePlugin]):
             logger.error(f"Failed to initialize hardware for {host}: {e}")
             self._runtime_plugin = None
             return False
+
+    async def teardown(self) -> None:
+        """Release the active runtime plugin's resources (e.g. iDRAC session)."""
+        if self._runtime_plugin:
+            try:
+                await self._runtime_plugin.teardown()
+            except Exception as e:
+                logger.warning(f"Failed to tear down hardware plugin: {e}")
 
     def _get_active_plugin(self) -> Optional[HardwarePlugin]:
         return self._runtime_plugin if self._runtime_plugin else self._default_plugin
