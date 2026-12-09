@@ -1,7 +1,18 @@
 from quads.plugins.interfaces.hardware import HardwarePlugin
-from quads.tools.external.badfish import Badfish, badfish_factory, BadfishException
 from quads.plugins.manager import PluginManager
 from typing import Optional
+
+try:
+    from badfish.main import Badfish, RETRIES
+    from badfish.helpers.exceptions import BadfishException
+except ImportError:
+    # badfish is an optional runtime dependency; keep the plugin importable so
+    # discovery does not drop the whole hardware category when it is absent.
+    Badfish = None
+    RETRIES = None
+
+    class BadfishException(Exception):
+        pass
 
 
 class BadfishHardwarePlugin(HardwarePlugin):
@@ -31,19 +42,58 @@ class BadfishHardwarePlugin(HardwarePlugin):
         self.rack = rack
         self.uloc = uloc
         self.blade = blade
+        if Badfish is None:
+            raise BadfishException("badfish package is not installed")
+        # badfish opens the iDRAC session in init() before it resolves the
+        # managers resource, so a failure there has to release the session.
+        self.badfish = Badfish(
+            _host=f"mgmt-{host}",
+            _username=self.username,
+            _password=self.password,
+            _logger=self.logger,
+            _retries=RETRIES,
+            _insecure=True,
+            _progress_disabled=True,
+            _rack=rack,
+            _uloc=uloc,
+            _blade=blade,
+        )
         try:
-            self.badfish = await badfish_factory(
-                f"mgmt-{host}",
-                rack,
-                uloc,
-                blade,
-                self.username,
-                self.password,
-                propagate=True,
-            )
-        except BadfishException as e:
+            await self.badfish.init()
+        except Exception as e:
+            # Any failure after the session was opened has to release it, not
+            # just the ones the package raises as BadfishException.
             self.logger.error(f"Failed to initialize Badfish for {self.host}: {e}")
+            await self._release_session()
             raise
+
+    async def _release_session(self) -> None:
+        """Close a session opened before init failed, so it does not leak."""
+        try:
+            await self.badfish.delete_session()
+        except Exception as e:
+            self.logger.warning(f"Failed to release Badfish session for {self.host}: {e}")
+
+    def _clear_get_caches(self) -> None:
+        """Drop cached GET bodies before reading or writing host state.
+
+        shortcut: badfish caches GET bodies per instance, so a read can
+        return a stale payload; upstream invalidates them on a BIOS patch
+        only, so drop them before every read. Remove once upstream stops
+        caching GET bodies. Reaches into badfish internals, so guard the
+        attributes and degrade to a no-op if the package drops them.
+        """
+        client = getattr(self.badfish, "http_client", None)
+        for name in ("get_json", "get_request"):
+            cache_clear = getattr(getattr(client, name, None), "cache_clear", None)
+            if callable(cache_clear):
+                cache_clear()
+
+    async def teardown(self) -> None:
+        """Release the iDRAC Redfish session held by this plugin, if any."""
+        if self.badfish:
+            await self.badfish.delete_session()
+            self.badfish = None
 
     async def change_boot(self, boot_order: str, interfaces_path: str) -> bool:
         """Change the boot order configuration"""
@@ -62,7 +112,13 @@ class BadfishHardwarePlugin(HardwarePlugin):
         if not self.badfish:
             raise BadfishException("Badfish not initialized")
 
-        await self.badfish.set_power_state(state)
+        self._clear_get_caches()
+        result = await self.badfish.set_power_state(state)
+        if result is None:
+            # badfish returns None only when the BMC did not answer; the
+            # dispatcher reports success whenever nothing was raised, so turn
+            # an unconfirmed power change into a failure here.
+            raise BadfishException(f"Could not confirm power state '{state}' for {self.host}")
 
     async def unmount_virtual_media(self) -> bool:
         """Unmount any mounted virtual media"""
@@ -95,8 +151,7 @@ class BadfishHardwarePlugin(HardwarePlugin):
             return False
 
         try:
-            await self.badfish.boot_to_type(host_type, interfaces_path)
-            return True
+            return bool(await self.badfish.boot_to_type(host_type, interfaces_path))
         except BadfishException as e:
             self.logger.error(f"Failed to boot to type: {e}")
             return False
@@ -108,7 +163,13 @@ class BadfishHardwarePlugin(HardwarePlugin):
             return False
 
         try:
-            return await self.badfish.reboot_server(graceful=graceful)
+            power_state = await self.get_power_state()
+            if power_state.lower() not in ("on", "off"):
+                # badfish reboots unconditionally and reports success, so a host
+                # whose BMC is unreachable would look like a completed reboot.
+                self.logger.error(f"Host {self.host} power state {power_state} is not rebootable")
+                return False
+            return bool(await self.badfish.reboot_server(graceful=graceful))
         except BadfishException as e:
             self.logger.error(f"Failed to reboot server: {e}")
             return False
@@ -119,6 +180,7 @@ class BadfishHardwarePlugin(HardwarePlugin):
             return None
 
         try:
+            self._clear_get_caches()
             return await self.badfish.get_bios_attribute(attribute)
         except BadfishException as e:
             self.logger.error(f"Failed to get BIOS attribute {attribute}: {e}")
@@ -130,7 +192,9 @@ class BadfishHardwarePlugin(HardwarePlugin):
             return False
 
         try:
-            await self.badfish.set_bios_attribute(attributes)
+            # QUADS sequences its own reboots during rebuild; don't let the
+            # library reboot as a side effect of applying BIOS attributes.
+            await self.badfish.set_bios_attribute(attributes, reboot=False)
             return True
         except BadfishException as e:
             self.logger.error(f"Failed to set BIOS attributes {attributes}: {e}")
@@ -141,6 +205,7 @@ class BadfishHardwarePlugin(HardwarePlugin):
             self.logger.error("Badfish not initialized")
             raise BadfishException("Badfish not initialized")
 
+        self._clear_get_caches()
         return await self.badfish.get_pending_bios_attribute(attribute)
 
     async def clear_job_queue(self) -> bool:
@@ -187,6 +252,7 @@ class BadfishHardwarePlugin(HardwarePlugin):
             return "Unknown"
 
         try:
+            self._clear_get_caches()
             return await self.badfish.get_power_state()
         except BadfishException as e:
             self.logger.error(f"Failed to get power state: {e}")
