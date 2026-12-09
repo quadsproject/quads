@@ -37,6 +37,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "d9fba823_95eb1617",
+        "filename": "src/quads/config.py",
+        "patchSetId": 8
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-09T18:32:16Z",
+      "side": 1,
+      "message": "Fixed in PS9: the normalizer now validates ssm_model_limit_default at config load - a malformed value (e.g. \"60%\") logs one warning (\"Malformed ssm_model_limit_default: %r; using 100\") and falls back to 100, in-range ints are clamped 0..100, mirroring the per-model warning path. Added test_malformed_default_warns_and_uses_100 (fails on PS8: no warning logged). Also rebased onto current development.",
+      "parentUuid": "2b8ec096_593e5869",
+      "revId": "af379edf1e689579d402a5c1edbc1a92ddf9e71c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "ce355eec_2d0764a5",
         "filename": "src/quads/server/blueprints/schedules.py",
         "patchSetId": 8
