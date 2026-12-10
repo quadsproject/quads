@@ -246,6 +246,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ff4c62fb_5388e447",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:47Z",
+      "side": 1,
+      "message": "Two more consequences of the same cache, both confirmed against the installed 1.10.1:\n- the cache is per Badfish instance, so it is not cleared by the dispatcher\u0027s re-init between hosts - but within one host it spans the whole rebuild, which is where the BootMode poll breaks.\n- upstream\u0027s own reboot_server polls the power state through the same cached get_json (main.py:1368), so the \"host is down\" check reads the cached \"On\" and concludes the host went down while it is still powering off, then sends the \"On\" reset. The vendored copy polled live. Same for get_job_queue/clear_job_queue (main.py:511-519): the second clear_job_queue() in the flow sees the stale job list and the DELETE is refused with \"DELETE command will not execute\".\nSo this one is not only the BootMode poll: the cache also corrupts the power and job-queue reads inside the package\u0027s own reboot path. Clearing get_json\u0027s cache on BIOS writes and on the power/job polls is the fix, in badfish.",
+      "parentUuid": "49c94866_27c99857",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "400b71ce_70f6f9c4",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
