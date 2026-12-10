@@ -54,6 +54,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e0d6a95c_bdeb7fd6",
+        "filename": "requirements.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T09:45:51Z",
+      "side": 1,
+      "message": "Correction under the upstream-first sequencing: the pin should not be relaxed to badfish\u003e\u003d1.10.1. 1.10.1 is the release that does not carry set_bios_attribute(reboot\u003d...) or get_pending_bios_attribute(), so a floor at 1.10.1 turns the install-time failure into a runtime TypeError/AttributeError on the first BIOS call. Keep the floor at the first release that carries the upstream work (1.11.0 once tagged) and merge after that release is packaged; the red dependency install until then is the correct signal.\n\nThe upstream half is badfish PR 619 (open), and it still misses clear_pending_bios, has_pending_bios_job, the 400 already-committed handling in create_job and patch_bios, the change_boot job wait, the boot_to_type config job, a truthful reboot_server return and get_json cache invalidation. Full list in the change message.",
+      "parentUuid": "f3044890_924ddf8e",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0faf293c_ec9f4e72",
         "filename": "rpm/quads.spec",
         "patchSetId": 3
@@ -65,6 +83,24 @@
       "writtenOn": "2026-12-10T02:00:38Z",
       "side": 1,
       "message": "`Requires: badfish \u003e\u003d 1.10.1` - but the spec never ships badfish (no %pypi_install, nothing bundled), so the dependency has to be satisfiable from the target\u0027s own repos.\nIt is not. The distro package exists only in Fedora 44/45 (src.fedoraproject.org/rpms/badfish, Version 1.10.1); the EPEL 9 and EPEL 10 indexes contain no badfish at all, and the quadsdev/badfish COPR covers F41-F45, not EL. On the RPM\u0027s primary target (EL9) `dnf install quads` therefore dies with \"nothing provides badfish\", and on Fedora it resolves to the 1.10.1 that lacks the APIs the plugin calls (see requirements.txt:3).\nWorth knowing that rpmbuild will not catch this: the COPR build succeeds because %py3_install never resolves install_requires, so the failure only shows up at install time on the host.\nEither ship badfish inside the quads package (or a subpackage), or make the dependency conditional on a platform that actually has it.",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d3165fb2_2c31f0e7",
+        "filename": "rpm/quads.spec",
+        "patchSetId": 3
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T09:45:51Z",
+      "side": 1,
+      "message": "Framing adjustment: the Requires floor follows the same rule as the pip pin, so it must name the release that carries the upstream work (badfish \u003e\u003d 1.11.0 once tagged), not 1.10.1. The packaging gap stands and is the harder half: the spec requires badfish without shipping it, and the distro package exists for Fedora 44/45 only, so the new Requires is unsatisfiable on the EL9 hosts. Landing the upstream release first does not fix that; the RPM needs to ship badfish or the hosts need the package.",
+      "parentUuid": "0faf293c_ec9f4e72",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -88,6 +124,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "52441b56_de338a73",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T09:45:51Z",
+      "side": 1,
+      "message": "This gets sharper with the package dependency: badfish is now a hard requirement at import time and is packaged for Fedora only, so on a host without it discovery drops the whole hardware category rather than this one plugin. A lazy import inside init() keeps the failure local and the error readable.",
+      "parentUuid": "a46f2f0e_125eaf1d",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "807d4058_7a58e9d0",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 3
@@ -105,6 +159,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "49701fa4_59a1286e",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T09:45:51Z",
+      "side": 1,
+      "message": "Under the upstream-first sequencing this belongs upstream, not in QUADS. The fork\u0027s change_boot (src/quads/tools/external/badfish.py:790) creates the BIOS config job, waits for it to clear through has_pending_bios_job, and returns False when the reboot is refused; upstream main.py:888 (PR 619 head) creates the job, ignores the job id and the reboot result, and always returns True. With the fork deleted, the wait and the truthful return have to land in badfish first, otherwise the boot order change returns before the config job is applied. The 400 already-committed tolerance in create_job and patch_bios is the same story: fork :1044 and :1251 versus upstream main.py:1098 and :1556.",
+      "parentUuid": "807d4058_7a58e9d0",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "08cfaeb9_1afb1df2",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 3
@@ -116,6 +188,24 @@
       "writtenOn": "2026-12-10T02:00:38Z",
       "side": 1,
       "message": "This call cannot work against the version the pin allows. badfish v1.10.1 has `async def set_bios_attribute(self, attributes)` (src/badfish/main.py:308) - no `reboot` parameter - so this raises `TypeError: set_bios_attribute() got an unexpected keyword argument \u0027reboot\u0027`. TypeError is not a BadfishException, so the except below does not catch it: it propagates to the dispatcher\u0027s broad except and becomes a plain False.\nThe kwarg matters when it does land, too: upstream\u0027s set_bios_attribute reboots the host by default (main.py:308-370), which is what reboot\u003dFalse is there to suppress. The vendored copy never rebooted on a BIOS write, so with the kwarg in place the QUADS-side sequencing has to make sure the upstream reboot does not race QUADS\u0027 own `reboot_server(graceful\u003dFalse)` at standard.py:499 (an upstream graceful restart followed by a ForceOff).\nSame root cause one line down: `:155` calls `get_pending_bios_attribute`, absent in v1.10.1 and in master (acd0fb2); AttributeError, and unlike the other wrappers that one has no try/except at all.",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a47448d2_5864e98f",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T09:45:51Z",
+      "side": 1,
+      "message": "Update: the upstream half exists but is not released yet. badfish PR 619 (grafuls, open) adds set_bios_attribute(attributes, reboot\u003dTrue) and get_pending_bios_attribute(), so both API gaps in this thread are covered once it is tagged.\n\nOne caveat inside PR 619 itself: its get_bios_settings_attributes reads through HTTPClient.get_json, which is @alru_cache(maxsize\u003d64) (helpers/http_client.py:128) and is never invalidated (only get_request\u0027s cache is cleared, main.py:1143 and 1644). The pending BIOS value would then be frozen for the life of the Badfish instance, and QUADS polls it at release/standard.py:524-552 to detect a re-staged pending BootMode, so the poll cannot observe a change. The cache needs to be invalidated or bypassed upstream.",
+      "parentUuid": "08cfaeb9_1afb1df2",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
