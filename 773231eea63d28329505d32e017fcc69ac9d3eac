@@ -123,6 +123,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "94f0c516_ef324ce8",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:44Z",
+      "side": 1,
+      "message": "Agreed, with one correction to the test as described: `reboot\u003dFalse` on set_bios_attribute does not exist in badfish 1.10.1 (src/badfish/main.py:308 has `set_bios_attribute(self, attributes)`), so a mock asserting that kwarg pins the API you intend to depend on, not the API the pin currently resolves to. Assert the kwargs against the version actually pinned, and the boot_to_type return propagation as noted in the thread above.",
+      "parentUuid": "1b17d9a7_a006d4d3",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1df9cf67_f4104bf5",
