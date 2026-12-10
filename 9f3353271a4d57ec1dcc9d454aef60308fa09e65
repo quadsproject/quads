@@ -1,0 +1,123 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d05079b5_aea91ab8",
+        "filename": "conf/idrac_interfaces.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:38Z",
+      "side": 1,
+      "message": "This file changes the key scheme, and it ships as `%config(noreplace)` (rpm/quads.spec:182), so on a host where an operator has edited the file the old one is kept and the new scheme lands as idrac_interfaces.yml.rpmnew. The package cannot read the old keys.\nUpstream derives the key as `f\"{host_type}_{host_blade}_{host_model}\"` and falls back through the rack/uloc prefixes (main.py:193-235). Run against the old scheme it raises for every host: `mgmt-e22-h26-b04-fc640` -\u003e BadfishException \"Couldn\u0027t find a valid key defined on the interfaces yaml: director_fc640\". change_boot and boot_to_type both go through that lookup, so every Dell host on an upgraded, edited config fails to set a boot order - visible only as \"Could not set boot order for \u003chost\u003e\".\nNeeds a migration step for the deployed file. Note it is not a suffix strip: the model/blade order flips (`director_fc640_b01_interfaces` -\u003e `director_b01_fc640`, `director_r640_interfaces` -\u003e `director_r640`), so the old keys have to be rewritten, not just trimmed. Fresh installs are fine - the new scheme matches upstream\u0027s derivation for every host name in the lab.",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e81f0813_2bc6d2f5",
+        "filename": "conf/idrac_interfaces.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:38Z",
+      "side": 1,
+      "message": "Two smaller things about this rename, not blockers:\n- the F18 entries are newly reachable. With the old vendored derivation the key chain for mgmt-f18-h24-r640 was [director, mgmt, f18] and the old `director_f18_r640_interfaces` key was never probed, so those hosts used the generic r640 mapping (3 NICs). With the new scheme they match this F18 entry and get the 5-NIC boot order. Probably the intent, but it is a live behavior change for those hosts, so worth confirming with whoever owns that rack.\n- the commented-out entries at :47-51 are still in the old scheme (`#director_f04_h34_r640_interfaces`); if they are ever re-enabled as-is they can never match upstream\u0027s derivation. Rename them along with the rest.",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f3044890_924ddf8e",
+        "filename": "requirements.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:38Z",
+      "side": 1,
+      "message": "PS3 relaxes the pin to `badfish\u003e\u003d1.10.1`, which does resolve (CI is green on job 581). But 1.10.1 is exactly the release that does not carry the API this plugin calls, so the install-time failure has become a runtime failure instead:\n- `src/quads/plugins/builtin/hardware/badfish.py:144` calls `set_bios_attribute(attributes, reboot\u003dFalse)`; badfish v1.10.1 has `async def set_bios_attribute(self, attributes)` (src/badfish/main.py:308), so that raises TypeError, not BadfishException, and it escapes the wrapper.\n- `:155` calls `get_pending_bios_attribute`, which exists in neither v1.10.1 nor master (acd0fb2); AttributeError, and that wrapper has no handler at all.\n- `:175` calls `clear_pending_bios`, which exists in no upstream version (thread on that line).\nVerified against the installed 1.10.1: `inspect.signature(Badfish.set_bios_attribute)` -\u003e `(self, attributes)`, `hasattr(Badfish, \u0027get_pending_bios_attribute\u0027)` -\u003e False, `hasattr(Badfish, \u0027clear_pending_bios\u0027)` -\u003e False.\nSo on every host where this pin resolves to 1.10.1 (the only release on PyPI), a Dell rebuild that touches BIOS attributes aborts. The pin has to name a version that actually has these methods, and that version does not exist yet: the API has to land upstream first, or the QUADS-side implementations have to stay.",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0faf293c_ec9f4e72",
+        "filename": "rpm/quads.spec",
+        "patchSetId": 3
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:38Z",
+      "side": 1,
+      "message": "`Requires: badfish \u003e\u003d 1.10.1` - but the spec never ships badfish (no %pypi_install, nothing bundled), so the dependency has to be satisfiable from the target\u0027s own repos.\nIt is not. The distro package exists only in Fedora 44/45 (src.fedoraproject.org/rpms/badfish, Version 1.10.1); the EPEL 9 and EPEL 10 indexes contain no badfish at all, and the quadsdev/badfish COPR covers F41-F45, not EL. On the RPM\u0027s primary target (EL9) `dnf install quads` therefore dies with \"nothing provides badfish\", and on Fedora it resolves to the 1.10.1 that lacks the APIs the plugin calls (see requirements.txt:3).\nWorth knowing that rpmbuild will not catch this: the COPR build succeeds because %py3_install never resolves install_requires, so the failure only shows up at install time on the host.\nEither ship badfish inside the quads package (or a subpackage), or make the dependency conditional on a platform that actually has it.",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a46f2f0e_125eaf1d",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:38Z",
+      "side": 1,
+      "message": "This is a module-scope import of a third-party package, which the plugin did not have before this change. plugins/discovery.py:46-60 wraps the whole per-package module loop in a single `except ImportError`, so if badfish is not importable the entire hardware category is dropped with one WARNING line:\n    WARNING Failed to load plugin package quads.plugins.builtin.hardware: No module named \u0027badfish\u0027\nand hardware plugins discovered: []. QUADS then starts with no hardware plugin at all, and every move fails at hardware_prep with a generic \"no hardware plugin enabled\" instead of a dependency error. Reproduced by hiding the package from the import path.\nCheap fixes: import badfish lazily inside BadfishHardwarePlugin.init(), or catch ImportError per module in discovery so one broken plugin does not take the category with it. Relevant here because the RPM dependency on badfish is not satisfiable everywhere (see rpm/quads.spec:49).",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "807d4058_7a58e9d0",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:38Z",
+      "side": 1,
+      "message": "The package\u0027s change_boot is not equivalent to the vendored one on the path QUADS uses:\n- the vendored copy polled `has_pending_bios_job()` after the reboot and before returning (vendored:819-832), so QUADS continued only after the boot-order job had cleared. Upstream creates the job and returns right after its reboot call (main.py:913-915), so QUADS goes on to power on and provision while the BIOS job is still running - the host can come up with the old boot order.\n- the vendored `create_job` tolerated a 400 \"already committed\" (vendored:1054-1058, the iDRAC9 case where the Bios/Settings PATCH already scheduled the job). Upstream routes that through `error_handler` and raises (main.py:1098). A host that already has a matching staged config then fails change_boot -\u003e the wrapper returns False -\u003e \"Could not set boot order for \u003chost\u003e\" and the rebuild aborts.\nThe first is a silent correctness loss, the second a hard abort. The fix belongs in badfish (restore the job wait and the 400 tolerance) or in this wrapper.",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "08cfaeb9_1afb1df2",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:38Z",
+      "side": 1,
+      "message": "This call cannot work against the version the pin allows. badfish v1.10.1 has `async def set_bios_attribute(self, attributes)` (src/badfish/main.py:308) - no `reboot` parameter - so this raises `TypeError: set_bios_attribute() got an unexpected keyword argument \u0027reboot\u0027`. TypeError is not a BadfishException, so the except below does not catch it: it propagates to the dispatcher\u0027s broad except and becomes a plain False.\nThe kwarg matters when it does land, too: upstream\u0027s set_bios_attribute reboots the host by default (main.py:308-370), which is what reboot\u003dFalse is there to suppress. The vendored copy never rebooted on a BIOS write, so with the kwarg in place the QUADS-side sequencing has to make sure the upstream reboot does not race QUADS\u0027 own `reboot_server(graceful\u003dFalse)` at standard.py:499 (an upstream graceful restart followed by a ForceOff).\nSame root cause one line down: `:155` calls `get_pending_bios_attribute`, absent in v1.10.1 and in master (acd0fb2); AttributeError, and unlike the other wrappers that one has no try/except at all.",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
