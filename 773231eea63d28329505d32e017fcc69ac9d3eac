@@ -159,6 +159,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "74961d65_f5a82b4d",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:42Z",
+      "side": 1,
+      "message": "One more difference on this call, same root cause (the package is not the vendored copy): the vendored `boot_to_type` called `boot_to(device)`, which creates the BIOS config job for the one-time boot (vendored:1203,1223). Upstream\u0027s `boot_to_type` is `return await self.boot_to(device, True)` (main.py:1500) - the second argument skips the job creation. On a BMC that does not schedule a job from the Bios/Settings PATCH alone, the PXE one-time boot is never applied, while this wrapper still reports success.\nSo the one-line fix in this thread (`return await self.badfish.boot_to_type(...)`) is necessary but not sufficient: the job creation has to come back, either by calling boot_to without the skip flag from QUADS or by having upstream create the job again.",
+      "parentUuid": "02d6bfc8_26364393",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1c7caa4d_263ab732",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
