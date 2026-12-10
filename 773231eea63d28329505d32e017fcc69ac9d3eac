@@ -212,6 +212,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4df17531_a706f0bb",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:45:16Z",
+      "side": 1,
+      "message": "Small correction to my own citation above: the unconditional return True is at main.py:1381, and reboot_server spans 1341-1381 (1394 is inside reset_idrac). The substance stands, and reading the whole function makes the failure mode concrete for the forced path QUADS uses at standard.py:499 (reboot_server(graceful\u003dFalse)):\n- 1366: send_reset(\"ForceOff\"), then 1368 polling_host_state(\"Down\", False), and if the host is still up 1371 sends reset \"On\".\nSo when the iDRAC refuses the forced power-off, the package powers the host back on and still returns True. QUADS therefore proceeds to the next rebuild step against a host that never went down, and the abort path at standard.py:499 (\"if not await self.hardware_dispatcher.reboot_server(graceful\u003dFalse): abort\") can never fire. The vendored copy returned False in that case, which is what the deleted test_badfish_power.py asserted.\nAlso note 1350: get_power_state() reads through the cached get_json, so the on/off branch is decided from a possibly stale value (see the cache thread at :144).",
+      "parentUuid": "1c7caa4d_263ab732",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "49c94866_27c99857",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
