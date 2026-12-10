@@ -244,6 +244,24 @@
       "parentUuid": "a47448d2_5864e98f",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "386da740_a82045df",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T10:47:14Z",
+      "side": 1,
+      "message": "Sharpening on the cache: the same stale read drives upstream\u0027s own reboot path, so the impact is larger than the pending BIOS read.\n\nupstream reboot_server calls polling_host_state(\"Down\", False) (main.py:1382), which reads get_power_state, which reads the cached get_json (main.py:769), and the only cache_clear on that head is the new one in patch_bios (main.py:1570). The poll therefore returns the pre-reboot power state on its first iteration, host_not_down is True, and upstream goes on to send ForceOff and then On (main.py:1374-1384): a forced reboot becomes a power cycle and the reboot verification is dead code.\n\nAs a stopgap the plugin can clear both caches before the call, self.badfish.http_client.get_json.cache_clear() and self.badfish.http_client.get_request.cache_clear(), since both are alru_cache(maxsize\u003d64) on the instance (helpers/http_client.py:124-129). The durable fix is upstream not caching GET bodies.",
+      "parentUuid": "a47448d2_5864e98f",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
