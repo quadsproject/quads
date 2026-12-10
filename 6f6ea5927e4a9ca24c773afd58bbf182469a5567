@@ -16,6 +16,57 @@
       "message": "Reviewer finding, fixed in this patch set.\n\nThe package opens the iDRAC session before it can raise: init() logs in first and only then looks for the manager resource, so a host whose manager resource is not found raised BadfishException with the session already open on the BMC. The old code caught only BadfishException and released the session in that path, but every other failure (a TypeError or AttributeError from the package, a timeout in the login) left the session open until the BMC expired it, and the dispatcher turned the failure into a plain False with no cleanup.\n\nThis patch set catches Exception instead, releases the session, and re-raises so the dispatcher still sees the failure. The new test test_releases_session_on_unexpected_failure pins it: a RuntimeError from the package must still end with delete_session awaited once.\n\nUnresolved on the QUADS side: the release on the BMC is a fixed timeout, so a host that fails init leaves a session counting against the iDRAC session limit until it expires. That is upstream behaviour (the package should release its own session on a failed init), so it stays a follow up, not a gate.",
       "revId": "6f6ea5927e4a9ca24c773afd58bbf182469a5567",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "31ae1114_54497d3b",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 85,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-10T21:43:37Z",
+      "side": 1,
+      "message": "Note: this reaches into badfish internals (http_client + alru_cache cache_clear). Upstream already invalidates get_request at main.py:1143/1644 around job polling; if a later release stops exposing .http_client or the cached methods, this breaks. The docstring says to remove it once upstream drops the caching: consider a tiny helper with a getattr guard so a signature drift degrades to no-op instead of AttributeError.",
+      "revId": "6f6ea5927e4a9ca24c773afd58bbf182469a5567",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "45e0345d_b1eebfa8",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-10T21:43:37Z",
+      "side": 1,
+      "message": "bool(...) cast is right: badfish boot_to_type returns the result of boot_to(), which is True/False, so this is a passthrough; keeping it explicit is fine.",
+      "revId": "6f6ea5927e4a9ca24c773afd58bbf182469a5567",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7b419bb7_8ae00a95",
+        "filename": "src/quads/plugins/dispatchers/hardware.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-10T21:43:37Z",
+      "side": 1,
+      "message": "Good catch putting teardown() before the new plugin is constructed: the old session is released even if plugin_class(...) or initialize() then fails, because the except branch nulls _runtime_plugin after teardown already ran.",
+      "revId": "6f6ea5927e4a9ca24c773afd58bbf182469a5567",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
