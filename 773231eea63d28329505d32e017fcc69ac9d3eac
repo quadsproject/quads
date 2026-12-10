@@ -231,6 +231,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "271c4303_465c7b48",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T13:41:04Z",
+      "side": 1,
+      "message": "Following up on this thread. The wrapper discarding the result is fixed by the patch in the \"Proposed patch for the plugin-side items\" message above: boot_to_type now returns the upstream result instead of a hardcoded True, so a False from badfish surfaces as a failed boot order change. The other half of this thread (upstream boot_to_type no longer creating the one-time BIOS job the vendored copy created) stays open for upstream.",
+      "parentUuid": "02d6bfc8_26364393",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1c7caa4d_263ab732",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
