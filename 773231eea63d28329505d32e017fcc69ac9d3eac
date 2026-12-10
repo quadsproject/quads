@@ -444,6 +444,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "55e45988_5118d37c",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T20:56:16Z",
+      "side": 1,
+      "message": "Both of these are still present in badfish PR 619 head (5f8767b), so this one is upstream work:\n- patch_bios still has `if status_code \u003d\u003d 503 and i - 1 !\u003d self.retries:` (main.py:1574). With `for i in range(self.retries)`, i - 1 is never equal to retries, so every 503 continues and after the last attempt the loop just ends and patch_bios returns without raising. The vendored guard was `i + 1 !\u003d self.retries`.\n- There is no \"already committed\" handling anywhere in main.py, so the staged config recovery the vendored copy had (read the body, compare the pending attributes, treat a matching staged config as success) is still missing.\n\nBoth turn a failed BIOS write into a silent success on the path QUADS uses: set_bios_attribute returns, the plugin returns True, the BootMode poll times out. The fix belongs in badfish: restore i + 1 !\u003d self.retries and port the 400 recovery.",
+      "parentUuid": "f0275aa1_fd77075c",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "400b71ce_70f6f9c4",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
