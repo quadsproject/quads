@@ -143,6 +143,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0d5e8cbc_a00ed7bf",
+        "filename": "rpm/quads.spec",
+        "patchSetId": 3
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T20:56:14Z",
+      "side": 1,
+      "message": "Correction to my own comment here: I wrote that \"on the RPM\u0027s primary target (EL9) dnf install quads therefore dies with nothing provides badfish\". That is wrong. The spec has no EL support at all, no rhel or el9 branches, and the build target is the Fedora COPR, so there is no EL target to break. The %if 0%{?fedora} guard that sat around this Requires bought nothing and is gone in PS5, the Requires is unconditional, and the comment above it now matches the code: the plugin imports badfish in a guarded try/except, it is not a lazy import.\n\nWhat is left on this thread is the floor, and it is the same floor as the pip pin. The Requires has to name the release that carries the upstream work (badfish \u003e\u003d 1.11.0), otherwise the RPM installs a badfish without set_bios_attribute(reboot\u003d...), get_pending_bios_attribute or get_bios_settings_attributes and the Dell rebuild path raises. That is tracked in the requirements.txt thread.",
+      "parentUuid": "0faf293c_ec9f4e72",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a46f2f0e_125eaf1d",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 3
