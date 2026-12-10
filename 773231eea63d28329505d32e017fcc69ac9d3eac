@@ -230,6 +230,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e01b46ea_21c66e6e",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T09:45:52Z",
+      "side": 1,
+      "message": "Reframed: this is upstream work. Upstream reboot_server (main.py:1354-1394, PR 619 head) ends with an unconditional return True, while the fork returns False when the reset is refused (src/quads/tools/external/badfish.py:1093). With the fork deleted, the truthful return has to land in badfish; until then the plugin\u0027s reboot result at :120 and the rebuild abort at release/standard.py:499 are dead code.",
+      "parentUuid": "4df17531_a706f0bb",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "49c94866_27c99857",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
@@ -329,6 +347,24 @@
       "side": 1,
       "message": "Confirmed, and the situation is tighter than \"wait for a release\": `clear_pending_bios` is in no upstream version at all. I checked v1.10.1 (8a92d1c), master (acd0fb2, the merge of PR 618) and the PR 619 branch - none of them defines it. PR 619 adds get_bios_settings_attributes, get_pending_bios_attribute and the set_bios_attribute reboot kwarg, and no clear_pending_bios, so there is no release to wait for here.\nThe vendored implementation was QUADS-local (vendored:997-1013: POST {root_uri}{bios_uri}/Actions/Oem/DellManager.ClearPending, with RAC1035 \"nothing to clear\" and SYS011 busy handling). That has to be ported - into badfish as a new PR, or kept on the QUADS side through the package\u0027s public root_uri/bios_uri/post_request seams, which does not need an upstream release and works against 1.10.1. Leaving this thread open.",
       "parentUuid": "400b71ce_70f6f9c4",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "70380ce6_50da2de8",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T09:45:52Z",
+      "side": 1,
+      "message": "Reframed as upstream work, since the fork that carried it is being deleted. clear_pending_bios exists only in src/quads/tools/external/badfish.py:997 (POST {root_uri}{bios_uri}/Actions/Oem/DellManager.ClearPending, tolerating RAC1035 and retrying SYS011); neither badfish 1.10.1 nor the open PR 619 has it. So it has to be added upstream before this change merges, otherwise the plugin raises AttributeError on the rebuild retry path (release/standard.py:443).",
+      "parentUuid": "3ead5257_37f74600",
       "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
