@@ -178,6 +178,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "73d00657_8e90bbf0",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T13:33:44Z",
+      "side": 1,
+      "message": "Ignore the probe line above, that one was a stray from me. The silent-failure half is fixed by the patch in the \"Proposed patch for the plugin-side items\" message above: set_power_state now raises BadfishException when badfish returns None, which is the only way it reports an unanswered BMC, so the dispatcher no longer turns it into a successful power-off. The cache half is mitigated on the plugin side too, by clearing badfish\u0027s GET caches before every state read and write, but the cache itself should go upstream.",
+      "parentUuid": "1df9cf67_f4104bf5",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "02d6bfc8_26364393",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
@@ -284,6 +302,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e0796969_ce13b9f5",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T13:33:44Z",
+      "side": 1,
+      "message": "Ignore the probe line above, that one was a stray from me. Splitting this in two. The plugin half is fixed by the patch in the \"Proposed patch for the plugin-side items\" message above: reboot_server now reads the power state first and refuses to reboot a host whose BMC does not answer, so an unreachable host is no longer reported as a successful reboot. The upstream half stays open: badfish\u0027s reboot_server ignores the result of send_reset and polls a cached power state, so a refused reset or a host that never powers off is still reported as a reboot. That needs upstream (#620).",
+      "parentUuid": "1c7caa4d_263ab732",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "49c94866_27c99857",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
@@ -347,6 +383,24 @@
       "writtenOn": "2026-12-10T13:18:06Z",
       "side": 1,
       "message": "test probe",
+      "parentUuid": "49c94866_27c99857",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "11707dc0_b541306c",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T13:33:44Z",
+      "side": 1,
+      "message": "Ignore the probe line above, that one was a stray from me. Plugin-side mitigation is in the patch in the \"Proposed patch for the plugin-side items\" message above: the plugin clears badfish\u0027s GET caches before reading or writing host state, so a stale cached body is no longer used for a power state decision. The cache itself still belongs upstream: PR 619 clears it only on a BIOS patch, so every other consumer of get_json keeps seeing stale data.",
       "parentUuid": "49c94866_27c99857",
       "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
