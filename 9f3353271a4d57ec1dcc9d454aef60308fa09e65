@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "1240291d_1cd1afad",
+        "filename": "conf/idrac_interfaces.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T20:56:12Z",
+      "side": 1,
+      "message": "Partly fixed in PS5, and it was a hole in the migration itself: the upgrade sed in rpm/quads.spec matched only `director|foreman` in the first expression, so a `mgmt_*` or `f18_*` key kept the old {type}_{blade}_{model}_interfaces scheme on an RPM upgrade, and the package could not derive a key for that host either. The expression is now host type agnostic and the second one already was.\n\nThe rest of this thread stands: the file ships as %config(noreplace), so on a host where an operator has edited it the old file is kept and the new scheme lands as idrac_interfaces.yml.rpmnew, and the package raises \"Couldn\u0027t find a valid key defined on the interfaces yaml\" for every Dell host on that config. The migration has to run against whatever the old file is, or the package has to keep accepting the old key names.",
+      "parentUuid": "d05079b5_aea91ab8",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "e81f0813_2bc6d2f5",
