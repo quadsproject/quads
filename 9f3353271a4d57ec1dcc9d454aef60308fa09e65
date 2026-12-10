@@ -352,6 +352,24 @@
       "parentUuid": "08cfaeb9_1afb1df2",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c3b332b_68c8aaf5",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T22:37:33Z",
+      "side": 1,
+      "message": "Closing this thread: both API gaps are closed. badfish PR 619 head carries set_bios_attribute(attributes, reboot\u003dTrue) and get_pending_bios_attribute(), the plugin passes reboot\u003dFalse (badfish.py:193) so the package does not reboot the host behind QUADS\u0027 own sequencing, and PS5 drops the cached GET bodies before the pending read. The remaining gate is the release and the floor: the pin has to name the release that carries the upstream work (badfish \u003e\u003d 1.11.0), tracked in the requirements.txt:3 and rpm/quads.spec:49 threads.\n\nOne correction for the record, because it changes what has to land upstream: the PS5 change message that says get_pending_bios_attribute and clear_pending_bios are both present in badfish 1.10.1 is wrong. The installed 1.10.1 has none of the three: grep for get_pending_bios_attribute, clear_pending_bios and has_pending_bios_job across site-packages/badfish/ returns nothing, and hasattr(Badfish, \u0027clear_pending_bios\u0027) is False. clear_pending_bios is still an upstream gap and stays tracked in the badfish.py:175 thread.",
+      "parentUuid": "08cfaeb9_1afb1df2",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
