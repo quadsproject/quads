@@ -532,6 +532,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "322169a7_3b2ffcd8",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T22:37:31Z",
+      "side": 1,
+      "message": "Closing this thread: the QUADS-side failure it describes is fixed. The Dell rebuild that changed BootMode and aborted because the poll read the pre-change value out of the cached GET body is closed in PS5: the plugin drops the cached GET bodies before the current and the pending BIOS reads (badfish.py:173-205), the power state read did the same in PS4, and two tests cover the clear. The job queue read that used to be affected is bracketed by those reads on the QUADS path, so the rebuild no longer depends on a stale job list. What remains is the package\u0027s own use of the cache inside its reboot path: badfish 1.10.1 never clears get_json and PR 619 clears it only after a successful PATCH, so upstream\u0027s reboot_server can still read a stale power state. That is tracked in the badfish.py:113 thread and in the upstream list of my PS5 cover.",
+      "parentUuid": "49c94866_27c99857",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "400b71ce_70f6f9c4",
