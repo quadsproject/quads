@@ -72,6 +72,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "277c07cf_e4dee741",
+        "filename": "requirements.txt",
+        "patchSetId": 1
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:41Z",
+      "side": 1,
+      "message": "Resolved by PS3 for what this thread was about: the pin is now `badfish\u003e\u003d1.10.1`, which resolves, and CI is green (job 581). The root cause I described (semantic-release never producing 1.11.0 out of a fix:/test: PR) no longer blocks the install, so I am closing this thread rather than leaving it open.\nIt does not make the change work though - the version the pin now resolves to is missing the API the plugin calls. That is the new comment on requirements.txt:3 in PS3, and the reason this is still not ready to merge.",
+      "parentUuid": "0198b284_6e718b07",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "1b17d9a7_a006d4d3",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
