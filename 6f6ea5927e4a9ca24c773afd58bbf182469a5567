@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b5731f9f_a9eefb55",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T20:55:58Z",
+      "side": 1,
+      "message": "Reviewer finding, fixed in this patch set.\n\nThe package opens the iDRAC session before it can raise: init() logs in first and only then looks for the manager resource, so a host whose manager resource is not found raised BadfishException with the session already open on the BMC. The old code caught only BadfishException and released the session in that path, but every other failure (a TypeError or AttributeError from the package, a timeout in the login) left the session open until the BMC expired it, and the dispatcher turned the failure into a plain False with no cleanup.\n\nThis patch set catches Exception instead, releases the session, and re-raises so the dispatcher still sees the failure. The new test test_releases_session_on_unexpected_failure pins it: a RuntimeError from the package must still end with delete_session awaited once.\n\nUnresolved on the QUADS side: the release on the BMC is a fixed timeout, so a host that fails init leaves a session counting against the iDRAC session limit until it expires. That is upstream behaviour (the package should release its own session on a failed init), so it stays a follow up, not a gate.",
+      "revId": "6f6ea5927e4a9ca24c773afd58bbf182469a5567",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
