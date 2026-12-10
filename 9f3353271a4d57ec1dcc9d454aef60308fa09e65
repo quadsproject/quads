@@ -334,6 +334,24 @@
       "parentUuid": "a47448d2_5864e98f",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1ae23121_9fbd0855",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T22:25:51Z",
+      "side": 1,
+      "message": "Resolved. Both API gaps in this thread are closed in badfish PR 619 head 5f8767b: set_bios_attribute(attributes, reboot\u003dTrue) and get_pending_bios_attribute() are there, and the plugin passes reboot\u003dFalse so the package does not reboot the host behind QUADS\u0027 own sequencing. The cached get_bios_settings_attributes caveat raised here is handled on the QUADS side in PS5, where the plugin drops the cached GET bodies before the pending BIOS read. The only remaining gate is the sequencing, release badfish 1.11.0 and move the floor to badfish \u003e\u003d 1.11.0, which is tracked in the requirements.txt:3 and rpm/quads.spec:49 threads.",
+      "parentUuid": "08cfaeb9_1afb1df2",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
