@@ -426,6 +426,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3d0c1055_ba053605",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T20:56:09Z",
+      "side": 1,
+      "message": "The plugin half of this is now in the patch set: PS5 drops the cached GET bodies before the two BIOS attribute reads (get_bios_attribute, get_pending_bios_attribute), and the power state read already did it in PS4, so the plugin\u0027s own reads are fresh. Two tests cover it.\n\nWhat is left is upstream, and it is the bigger half:\n- badfish 1.10.1 never clears the get_json cache at all. It clears get_request only inside the job status poll and in poll_until_ready(clear_cache\u003dTrue).\n- PR 619 head (5f8767b) clears get_json only after a successful PATCH, so a read that is not preceded by a BIOS write can still return the old payload.\n\nThat also reaches upstream\u0027s own reboot path: reboot_server reads the power state through the same cached get_json before it decides between a reboot and a power on, so the stale payload decides the action. Until upstream stops caching GET bodies, the clear belongs where the write happens (or the cache goes away). I have left this thread open for that reason.",
+      "parentUuid": "49c94866_27c99857",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "400b71ce_70f6f9c4",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
