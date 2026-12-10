@@ -279,6 +279,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ead5257_37f74600",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T02:00:45Z",
+      "side": 1,
+      "message": "Confirmed, and the situation is tighter than \"wait for a release\": `clear_pending_bios` is in no upstream version at all. I checked v1.10.1 (8a92d1c), master (acd0fb2, the merge of PR 618) and the PR 619 branch - none of them defines it. PR 619 adds get_bios_settings_attributes, get_pending_bios_attribute and the set_bios_attribute reboot kwarg, and no clear_pending_bios, so there is no release to wait for here.\nThe vendored implementation was QUADS-local (vendored:997-1013: POST {root_uri}{bios_uri}/Actions/Oem/DellManager.ClearPending, with RAC1035 \"nothing to clear\" and SYS011 busy handling). That has to be ported - into badfish as a new PR, or kept on the QUADS side through the package\u0027s public root_uri/bios_uri/post_request seams, which does not need an upstream release and works against 1.10.1. Leaving this thread open.",
+      "parentUuid": "400b71ce_70f6f9c4",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "ce00974d_069d9647",
