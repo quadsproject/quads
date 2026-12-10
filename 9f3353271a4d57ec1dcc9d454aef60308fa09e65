@@ -212,6 +212,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2109fe2d_698e02c2",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T22:37:34Z",
+      "side": 1,
+      "message": "Closing this thread: the guarded import landed in PS4 and is in PS5. The module wraps the badfish imports in try/except ImportError and falls back to Badfish \u003d None with a local BadfishException (badfish.py:5-16), so a host without badfish still registers the plugin and fails at init() with a clear message instead of plugin discovery dropping the whole hardware category. The follow-up in this thread said badfish is a hard requirement at import time; it is not, the import is guarded, and the spec now requires the package unconditionally. The remaining packaging concern (badfish ships for Fedora, so a host without the package has no working plugin) is the RPM side and stays in the rpm/quads.spec:49 thread.",
+      "parentUuid": "a46f2f0e_125eaf1d",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "807d4058_7a58e9d0",
