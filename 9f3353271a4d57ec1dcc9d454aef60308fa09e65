@@ -72,6 +72,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "573a5e88_65e1f095",
+        "filename": "requirements.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T10:15:23Z",
+      "side": 1,
+      "message": "Upstream follow-up on the floor: badfish PR 619 is retitled feat: precisely so a squash-merge ships 1.11.0, which confirms the floor this change needs. Two release gates to keep in view: the first commit (c23e112) is still typed fix:, so a merge-commit or rebase-merge caps semantic-release at 1.10.2 and the floor stays unresolvable; and the author defers clear_pending_bios, the patch_bios 503/400 error paths, reboot_server verification and power-state read semantics to a 1.11.0 follow-up (#620).\n\nSo the floor has to name the release that carries both PR 619 and the #620 items, which is a later release than 1.11.0 unless #620 is merged before the tag is cut.",
+      "parentUuid": "e0d6a95c_bdeb7fd6",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0faf293c_ec9f4e72",
         "filename": "rpm/quads.spec",
         "patchSetId": 3
@@ -206,6 +224,24 @@
       "side": 1,
       "message": "Update: the upstream half exists but is not released yet. badfish PR 619 (grafuls, open) adds set_bios_attribute(attributes, reboot\u003dTrue) and get_pending_bios_attribute(), so both API gaps in this thread are covered once it is tagged.\n\nOne caveat inside PR 619 itself: its get_bios_settings_attributes reads through HTTPClient.get_json, which is @alru_cache(maxsize\u003d64) (helpers/http_client.py:128) and is never invalidated (only get_request\u0027s cache is cleared, main.py:1143 and 1644). The pending BIOS value would then be frozen for the life of the Badfish instance, and QUADS polls it at release/standard.py:524-552 to detect a re-staged pending BootMode, so the poll cannot observe a change. The cache needs to be invalidated or bypassed upstream.",
       "parentUuid": "08cfaeb9_1afb1df2",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6bbeb518_144c9336",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T10:15:23Z",
+      "side": 1,
+      "message": "Upstream follow-up: PR 619 head 1363b78 now clears the get_json cache on a successful patch_bios (main.py:1570), so the read-after-write of the pending BIOS area returns fresh data. That covers the case in this thread where the pending value was read straight after the settings PATCH.\n\nTwo cases are still cached on that head, both because the only cache_clear is inside patch_bios:\n- the repeated pending BIOS poll in release/standard.py:524-552, where the reads are separated by a job-queue clear (a DELETE) rather than a PATCH, so the second and later reads still return the first payload and a re-staged pending BootMode cannot be observed;\n- the power-state read in get_power_state (main.py:769), which feeds the reboot and power-state paths.\n\nThe author lists power-state read semantics for the 1.11.0 follow-up (#620), so this is upstream work rather than a QUADS side fix.",
+      "parentUuid": "a47448d2_5864e98f",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
