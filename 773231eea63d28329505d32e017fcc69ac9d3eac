@@ -248,6 +248,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c48d190a_feb2ce27",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T13:18:02Z",
+      "side": 1,
+      "message": "test probe",
+      "parentUuid": "1c7caa4d_263ab732",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "49c94866_27c99857",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
