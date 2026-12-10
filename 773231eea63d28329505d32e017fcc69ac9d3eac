@@ -194,6 +194,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ca5fc044_9ed61926",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T22:24:27Z",
+      "side": 1,
+      "message": "Resolved by PS4 and PS5. Both findings in this thread are closed on the QUADS side. set_power_state now raises BadfishException when badfish returns None, which is the only way the package reports an unanswered BMC (upstream main.py:789-791 returns None on a failed GET, and returns the PowerState on success), so a failed GET is no longer turned into a successful power-off by the dispatcher. get_power_state clears badfish\u0027s GET caches before the read, so a transient blip can no longer leave a cached None or a cached Down behind for the life of the Badfish instance. The upstream cache semantics themselves are unchanged and stay tracked in the cache thread at badfish.py:144 and in the upstream list of the PS5 cover.",
+      "parentUuid": "1df9cf67_f4104bf5",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "02d6bfc8_26364393",
