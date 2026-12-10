@@ -212,6 +212,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cf18154c_f493144d",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-10T22:37:29Z",
+      "side": 1,
+      "message": "Closing this thread: both findings in it are fixed in the patch set. set_power_state clears the cached GET bodies and then raises BadfishException when the package returns None, which is the only way badfish reports an unanswered BMC, so a power-off that was never confirmed is no longer reported as a power-off (badfish.py:106-117). get_power_state drops the cached GET bodies before the read (badfish.py:244-251), so a transient blip cannot leave a cached None or Down behind for the life of the Badfish instance. The package\u0027s own cache semantics are unchanged and are tracked in the badfish.py:113 thread, where upstream\u0027s reboot_server decides the on/off branch from a cached power state.",
+      "parentUuid": "1df9cf67_f4104bf5",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "02d6bfc8_26364393",
