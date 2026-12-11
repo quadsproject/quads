@@ -36,6 +36,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f2b20d2_4433cb52",
+        "filename": "conf/idrac_interfaces.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T10:21:29Z",
+      "side": 1,
+      "message": "PS5/PS6: the %post upgrade migration is in and host-type agnostic, and it rewrites the deployed (kept) file in place on upgrade, so it runs against whatever old file %config(noreplace) leaves behind rather than the .rpmnew. Verified it reproduces the shipped keys from the old scheme and is idempotent. Leaving open to confirm against a real edited-file upgrade.",
+      "parentUuid": "1240291d_1cd1afad",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "e81f0813_2bc6d2f5",
@@ -108,6 +126,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "31e8cac1_49572264",
+        "filename": "requirements.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T10:21:29Z",
+      "side": 1,
+      "message": "Keeping the floor at 1.10.1 for now; it moves to \u003e\u003d1.11.0 at merge, once the badfish release carrying PR 619 (plus the #620 items) is tagged and packaged. Acknowledged 1.10.1 lacks the API, so the change is sequenced to merge after that release.",
+      "parentUuid": "573a5e88_65e1f095",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0faf293c_ec9f4e72",
         "filename": "rpm/quads.spec",
         "patchSetId": 3
@@ -155,6 +191,24 @@
       "side": 1,
       "message": "Correction to my own comment here: I wrote that \"on the RPM\u0027s primary target (EL9) dnf install quads therefore dies with nothing provides badfish\". That is wrong. The spec has no EL support at all, no rhel or el9 branches, and the build target is the Fedora COPR, so there is no EL target to break. The %if 0%{?fedora} guard that sat around this Requires bought nothing and is gone in PS5, the Requires is unconditional, and the comment above it now matches the code: the plugin imports badfish in a guarded try/except, it is not a lazy import.\n\nWhat is left on this thread is the floor, and it is the same floor as the pip pin. The Requires has to name the release that carries the upstream work (badfish \u003e\u003d 1.11.0), otherwise the RPM installs a badfish without set_bios_attribute(reboot\u003d...), get_pending_bios_attribute or get_bios_settings_attributes and the Dell rebuild path raises. That is tracked in the requirements.txt thread.",
       "parentUuid": "0faf293c_ec9f4e72",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c8f7ba57_9f4a1689",
+        "filename": "rpm/quads.spec",
+        "patchSetId": 3
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T10:21:29Z",
+      "side": 1,
+      "message": "PS5 made the Requires unconditional and corrected the comment (guarded import, not lazy). The floor follows the pip pin: stays 1.10.1 now, moves to \u003e\u003d1.11.0 at merge after the badfish release. The packaging half (badfish is Fedora only) stays tracked.",
+      "parentUuid": "0d5e8cbc_a00ed7bf",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -279,6 +333,24 @@
       "side": 1,
       "message": "Not fixable in the plugin without putting the badfish logic back into quads, which is what this change removes: there is no has_pending_bios_job to call, and a plugin-side wait for the BIOS job would reintroduce the fork\u0027s boot-order semantics. Leaving this open for upstream (#620), or for a decision that the caller polls the job.",
       "parentUuid": "807d4058_7a58e9d0",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "227ad82e_5e5ff3e5",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T10:21:29Z",
+      "side": 1,
+      "message": "Agreed this is upstream (#620): without has_pending_bios_job and the create_job 400 already-committed tolerance, the plugin cannot restore the job wait without reintroducing the fork logic this change removes. Leaving open for upstream.",
+      "parentUuid": "3aa8eba6_87394999",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
