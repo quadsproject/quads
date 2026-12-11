@@ -285,6 +285,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "73a8551f_dbd905ff",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T10:21:09Z",
+      "side": 1,
+      "message": "Plugin half is in (boot_to_type returns the package result instead of a hardcoded True). The upstream half, boot_to_type calling boot_to with skip_job so the one-time BIOS job is never created, stays open for #620.",
+      "parentUuid": "271c4303_465c7b48",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1c7caa4d_263ab732",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 1
@@ -404,6 +422,24 @@
       "side": 1,
       "message": "State as of PS5, so the last word in this thread is not a stray probe of mine. The plugin half is in: reboot_server reads the power state first and refuses to reboot a host whose BMC does not answer, so an unreachable host is no longer reported as a successful reboot. The upstream half is still open in badfish PR 619 head 5f8767b: reboot_server ends with an unconditional return True, it ignores the result of send_reset, and it decides the on/off branch from a cached power state. A refused reset or a host that never powers off is still reported as a reboot, so the vendored verification has to be ported upstream. Leaving this open for #620.",
       "parentUuid": "1c7caa4d_263ab732",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "894abbe1_be6a140e",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T10:21:09Z",
+      "side": 1,
+      "message": "Plugin half is in (reboot_server reads the power state first and refuses an unreachable BMC). The upstream half, unconditional return True, ignored send_reset result, and cached power-state read, stays open for #620.",
+      "parentUuid": "c41bf1c9_26482491",
       "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -635,6 +671,24 @@
       "side": 1,
       "message": "Reframed as upstream work, since the fork that carried it is being deleted. clear_pending_bios exists only in src/quads/tools/external/badfish.py:997 (POST {root_uri}{bios_uri}/Actions/Oem/DellManager.ClearPending, tolerating RAC1035 and retrying SYS011); neither badfish 1.10.1 nor the open PR 619 has it. So it has to be added upstream before this change merges, otherwise the plugin raises AttributeError on the rebuild retry path (release/standard.py:443).",
       "parentUuid": "3ead5257_37f74600",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e7a289d_5fc2dc59",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T10:21:09Z",
+      "side": 1,
+      "message": "Agreed: clear_pending_bios exists in no upstream version. Tracked for the upstream port (#620); until then the wrapper degrades to a logged False via the dispatcher.",
+      "parentUuid": "70380ce6_50da2de8",
       "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
