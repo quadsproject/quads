@@ -73,6 +73,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "3bca86e9_41cc5aae",
+        "filename": "requirements.txt",
+        "patchSetId": 6
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T19:36:49Z",
+      "side": 1,
+      "message": "Verified in PS7 fe8519b3: the subject now reads \"in lieu of\" and the commit carries \"Implements: https://github.com/quadsproject/quads/issues/775\". Both amend-time items are in. Resolving.",
+      "parentUuid": "e3c93b47_be063c4b",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "23504a96_a5c14a0b",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 6
