@@ -56,6 +56,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "2bdbd531_ae03e17b",
+        "filename": "conf/idrac_interfaces.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T11:09:36Z",
+      "side": 1,
+      "message": "Verified and resolving. The PS6 %post migration (rpm/quads.spec:253-259) is host-type agnostic and rewrites the kept file in place on upgrade ($1 -eq 2), so it runs against whatever %config(noreplace) leaves behind. Replayed both sed expressions against old-scheme keys: director_fc640_b01_interfaces -\u003e director_b01_fc640, director_r640_interfaces -\u003e director_r640, and mgmt_/f18_ keys migrate too; commented keys keep their leading #; a second pass is a no-op (idempotent). The shipped file is fully on the new scheme, including the commented F04 entries. The residual check on a real edited-file upgrade is a deployment validation for the next RPM rollout, not a change defect.",
+      "parentUuid": "d05079b5_aea91ab8",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "e81f0813_2bc6d2f5",
         "filename": "conf/idrac_interfaces.yml",
         "patchSetId": 3
@@ -142,6 +160,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f6959ce7_0f97cdfc",
+        "filename": "requirements.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T11:09:36Z",
+      "side": 1,
+      "message": "Verified and resolving on the agreed sequencing. PS6 keeps badfish\u003e\u003d1.10.1 (requirements.txt:3, setup.cfg:26), and that floor cannot carry the API this plugin calls: 1.10.1 is still the latest PyPI release and has neither set_bios_attribute(reboot\u003d...) nor get_pending_bios_attribute. Both are in PR 619 head 5f8767b (main.py:316, :320), so the pin moves to \u003e\u003d1.11.0 when that release is tagged, before this change merges. Merge gate agreed with the author, not a code change in this PS; resolving so the open surface tracks only live findings.",
+      "parentUuid": "f3044890_924ddf8e",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0faf293c_ec9f4e72",
@@ -209,6 +245,24 @@
       "side": 1,
       "message": "PS5 made the Requires unconditional and corrected the comment (guarded import, not lazy). The floor follows the pip pin: stays 1.10.1 now, moves to \u003e\u003d1.11.0 at merge after the badfish release. The packaging half (badfish is Fedora only) stays tracked.",
       "parentUuid": "0d5e8cbc_a00ed7bf",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "419a487a_51647673",
+        "filename": "rpm/quads.spec",
+        "patchSetId": 3
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T11:09:36Z",
+      "side": 1,
+      "message": "Verified and resolving on the agreed sequencing. PS6 keeps the unconditional Requires: badfish \u003e\u003d 1.10.1 with the corrected guarded-import comment; the floor rides the same merge gate as requirements.txt:3 (move to \u003e\u003d1.11.0 once the badfish release is tagged). On the packaging half: the distro package is Fedora-only (rpms/badfish 1.10.1, F44/45) and this spec builds for the Fedora COPR with no EL target, so the requirement is satisfiable on the build targets; a host without the package keeps a working QUADS through the guarded import and the clear init() failure, and needs the Fedora package or the quadsdev COPR for hardware moves. Deployment note, not a change defect.",
+      "parentUuid": "0faf293c_ec9f4e72",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -351,6 +405,24 @@
       "side": 1,
       "message": "Agreed this is upstream (#620): without has_pending_bios_job and the create_job 400 already-committed tolerance, the plugin cannot restore the job wait without reintroducing the fork logic this change removes. Leaving open for upstream.",
       "parentUuid": "3aa8eba6_87394999",
+      "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c9e84dda_0cdd2aa9",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 3
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T11:09:36Z",
+      "side": 1,
+      "message": "Verified and resolving as upstream. Still open at PR 619 head 5f8767b: change_boot creates the BIOS config job, calls reboot_server(graceful\u003dFalse) and returns True without waiting for the job (no has_pending_bios_job exists upstream), and create_job routes unexpected statuses through error_handler with no 400 already-committed tolerance. Not fixable in the plugin without putting the fork\u0027s logic back into QUADS, which this change removes, so it stays gated on badfish under the badfish-first sequencing. Not in issue 620\u0027s current body, so it needs its own upstream item before the 1.11.0 tag.",
+      "parentUuid": "807d4058_7a58e9d0",
       "revId": "9f3353271a4d57ec1dcc9d454aef60308fa09e65",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
