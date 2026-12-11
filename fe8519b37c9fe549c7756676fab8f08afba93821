@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "af4e6b98_3c492b71",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 193,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T19:36:54Z",
+      "side": 1,
+      "message": "Verified the same way (installed 1.10.1 wheel: set_bios_attribute(self, attributes), no kwarg). The pin bump is the plan, and it is the adjudicated merge gate rather than a new ask: badfish PR 619 adds the kwarg (set_bios_attribute(attributes, reboot\u003dTrue) with an `if reboot:` guard, verified at 5aade67e), and once that release is tagged 1.11.x and available in PyPI and the Fedora package, this change\u0027s floor moves to the tag in all three pins (requirements.txt, setup.cfg, quads.spec) as its final patchset - see the requirements.txt:3 thread on PS6 for the full gate note.\n\nOn the other option: dropping reboot\u003dFalse is not viable. 1.10.1 reboots inside set_bios_attribute unconditionally, while QUADS sequences its own reboot after the set (after the job-queue clears, through the pre-checked reboot_server, inside the _wait_for_bootmode window); an uncontrolled reboot mid-sequence is exactly what the kwarg exists to prevent. Resolving as carried by the gate.",
+      "parentUuid": "f8f63655_91ef7d88",
+      "revId": "fe8519b37c9fe549c7756676fab8f08afba93821",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "96330035_2688be68",
@@ -35,6 +53,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b7d5c81a_bc2d7343",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T19:36:54Z",
+      "side": 1,
+      "message": "Verified: no get_pending_bios_attribute on 1.10.1, and none on badfish master today because PR 619 (open) is what adds it - verified at 5aade67e main.py:316, along with get_bios_settings_attributes raising BadfishException on a failed read, which is the failed-read vs empty-pending distinction _pending_bootmode() relies on. Same gate as the signature thread: the floor moves to the tagged 1.11.x as this change\u0027s final patchset.\n\nOn the two alternatives: deriving pending values from get_bios_attributes() vs the registry re-implements the pending-area read the PR 619 reader provides upstream; the getattr-None degrade was weighed in the review and rejected - a silent None would let a stale-pending host proceed through the rebuild with the wrong BootMode instead of aborting with a named error, and both callers (_ensure_bootmode, _settle_pending_bootmode) already catch the raise and fail the move loudly. Fail-closed is the chosen behavior. Resolving as carried by the gate.",
+      "parentUuid": "96330035_2688be68",
+      "revId": "fe8519b37c9fe549c7756676fab8f08afba93821",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3023370f_5b08c174",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-11T14:38:23Z",
       "side": 1,
       "message": "Same drift: Badfish.clear_pending_bios() is not on 1.10.1 either. _clear_bootmode_jobs() (release/standard.py:443) calls it through the dispatcher and would die with AttributeError mid-clear, aborting the rebuild.",
+      "revId": "fe8519b37c9fe549c7756676fab8f08afba93821",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a907c1a6_a0f46b67",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 219,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T19:36:54Z",
+      "side": 1,
+      "message": "Verified (same finding, posted independently on PS6 as the badfish.py:229 thread): absent on 1.10.1, master, and PR 619 head, and _clear_bootmode_jobs aborts the rebuild on the AttributeError through the dispatcher. That PS6 thread is the open ask - the author has agreed to file the upstream badfish issue for the port (the vendored implementation is ready-made) and it stays open until the link lands, before or at the floor bump. Resolving this one as a duplicate so the ask lives in a single thread.",
+      "parentUuid": "3023370f_5b08c174",
       "revId": "fe8519b37c9fe549c7756676fab8f08afba93821",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
