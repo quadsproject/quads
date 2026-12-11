@@ -53,6 +53,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "ee2e5602_7de2b413",
+        "filename": "requirements.txt",
+        "patchSetId": 6
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T14:09:46Z",
+      "side": 1,
+      "message": "Done in PS7: subject fixed to \u0027in lieu of\u0027 and the \u0027Implements: https://github.com/quadsproject/quads/issues/775\u0027 footer added, preserving the Change-Id. These carry into the final floor-bump patchset; leaving open until then.",
+      "parentUuid": "e3c93b47_be063c4b",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "23504a96_a5c14a0b",
@@ -66,6 +84,24 @@
       "writtenOn": "2026-12-11T13:37:49Z",
       "side": 1,
       "message": "Minor accuracy note, no action needed: upstream set_power_state returns None only in the \"off\" branch; for state\u003d\"on\" with an unreachable BMC it falls through to _response.status and raises AttributeError before any None return, so this guard can only ever fire for power-off. Net behavior is identical either way (the dispatcher\u0027s broad except turns both into a failed move) - only the comment\u0027s contract claim is slightly broader than reality, and the power-on failure log reads AttributeError instead. One-line comment tweak if you touch this file for the detach suggestion.",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f315e31_16328ca6",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T14:09:46Z",
+      "side": 1,
+      "message": "Corrected in PS7: the comment now says None is returned only on the power-off path (the power-on path raises instead). Thanks.",
+      "parentUuid": "23504a96_a5c14a0b",
       "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -87,6 +123,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "52fc0eb9_1c36ae7b",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T14:09:46Z",
+      "side": 1,
+      "message": "Done in PS7: detach_remote_image now checks check_remote_image() first and returns True when nothing is attached, so a host with no mounted image no longer logs a spurious error on every move. Added test_detach_remote_image_skips_when_not_attached.",
+      "parentUuid": "0ed1b413_5d78d0ac",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "806cc6ee_13f5103f",
@@ -104,6 +158,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "8beeb4a4_15e8eb1f",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 229,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T14:09:46Z",
+      "side": 1,
+      "message": "Agreed, this needs its own upstream badfish issue (not covered by #620). Will file the port against quadsproject/badfish, reusing the vendored DellManager.ClearPending implementation, and drop the link here before the floor bump. Leaving open.",
+      "parentUuid": "806cc6ee_13f5103f",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "47137d2f_888b19c8",
@@ -117,6 +189,24 @@
       "writtenOn": "2026-12-11T09:44:23Z",
       "side": 1,
       "message": "Nit, non-blocking: this exercises the guard against the mock\u0027s attribute layout, not the real badfish client. Fine as a contract smoke test; a real-client subclass variant would catch an upstream http_client move earlier.",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f67ecbe_68366d15",
+        "filename": "tests/unit/test_badfish_plugin.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 227,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T14:09:46Z",
+      "side": 1,
+      "message": "Noted, thanks; keeping it as a contract smoke test. A real-client subclass variant is a reasonable follow-up if upstream moves http_client.",
+      "parentUuid": "47137d2f_888b19c8",
       "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
