@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "47137d2f_888b19c8",
+        "filename": "tests/unit/test_badfish_plugin.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 227,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-11T09:44:23Z",
+      "side": 1,
+      "message": "Nit, non-blocking: this exercises the guard against the mock\u0027s attribute layout, not the real badfish client. Fine as a contract smoke test; a real-client subclass variant would catch an upstream http_client move earlier.",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
