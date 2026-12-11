@@ -37,6 +37,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "ef2eddf9_58bb1db6",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 85,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-11T10:21:34Z",
+      "side": 1,
+      "message": "Done in PS6: _clear_get_caches now guards http_client and the cache_clear methods with getattr and degrades to a no-op if a future release drops them, instead of raising AttributeError. A test covers the degraded path.",
+      "parentUuid": "31ae1114_54497d3b",
+      "revId": "6f6ea5927e4a9ca24c773afd58bbf182469a5567",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "45e0345d_b1eebfa8",
         "filename": "src/quads/plugins/builtin/hardware/badfish.py",
         "patchSetId": 5
