@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8f63655_91ef7d88",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 193,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-11T14:38:23Z",
+      "side": 1,
+      "message": "badfish 1.10.1\u0027s Badfish.set_bios_attribute() signature is (self, attributes) only: no reboot kwarg (verified in the 1.10.1 sdist from PyPI). TypeError on every call here; it escapes the except BadfishException and the dispatcher reports the set as failed. Works only against upstream master, which added the kwarg. Since 1.10.1 always reboots inside set_bios_attribute, either drop reboot\u003dFalse and accept the extra reboot, or bump the pin once a version with the kwarg is released.",
+      "revId": "fe8519b37c9fe549c7756676fab8f08afba93821",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "96330035_2688be68",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-11T14:38:23Z",
+      "side": 1,
+      "message": "Badfish.get_pending_bios_attribute() does not exist on 1.10.1 (checked the sdist: no such method; upstream master has none either). AttributeError at runtime; release/standard.py _pending_bootmode() reaches this via the dispatcher during rebuild. The vendored module had this method, so the parity is lost. Consider deriving pending values from get_bios_attributes() vs the registry, or a getattr-guard with a None fallback so the rebuild degrades gracefully.",
+      "revId": "fe8519b37c9fe549c7756676fab8f08afba93821",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3023370f_5b08c174",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 219,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-11T14:38:23Z",
+      "side": 1,
+      "message": "Same drift: Badfish.clear_pending_bios() is not on 1.10.1 either. _clear_bootmode_jobs() (release/standard.py:443) calls it through the dispatcher and would die with AttributeError mid-clear, aborting the rebuild.",
+      "revId": "fe8519b37c9fe549c7756676fab8f08afba93821",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "38eab724_48c86a3e",
+        "filename": "tests/unit/test_badfish_plugin.py",
+        "patchSetId": 7
+      },
+      "lineNbr": 261,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-11T14:38:23Z",
+      "side": 1,
+      "message": "This asserts the reboot\u003dFalse kwarg against a mock, so the suite passes while the real 1.10.1 signature disagrees (no such kwarg). The module docstring promises signature-drift detection; that needs at least one test against the real package when it is importable, e.g. inspect.signature(Badfish.set_bios_attribute).",
+      "revId": "fe8519b37c9fe549c7756676fab8f08afba93821",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
