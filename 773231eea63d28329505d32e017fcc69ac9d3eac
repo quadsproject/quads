@@ -301,6 +301,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "db26fb93_be0a7e6c",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T11:08:18Z",
+      "side": 1,
+      "message": "Verified and resolving. PS6 propagates the package result: return bool(await self.badfish.boot_to_type(...)) (badfish.py:154), so a False from badfish surfaces as a failed boot order change, and test_propagates_false pins it. Upstream half verified still open at PR 619 head 5f8767b: boot_to_type calls boot_to(device, True), which sends the one-time boot but skips create_bios_config_job, so the one-time BIOS config job the vendored copy created is still not created there. That is upstream work under the badfish-first sequencing, not a gap in this change; it is not in issue 620\u0027s current body, so it needs its own upstream item before 1.11.0 is tagged.",
+      "parentUuid": "02d6bfc8_26364393",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1c7caa4d_263ab732",
@@ -440,6 +458,24 @@
       "side": 1,
       "message": "Plugin half is in (reboot_server reads the power state first and refuses an unreachable BMC). The upstream half, unconditional return True, ignored send_reset result, and cached power-state read, stays open for #620.",
       "parentUuid": "c41bf1c9_26482491",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "45703a0d_7c675690",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T11:08:18Z",
+      "side": 1,
+      "message": "Verified and resolving. Plugin half is in PS6: reboot_server reads the power state first (through the cleared caches), refuses a host whose state is not on/off, and returns bool of the package result (badfish.py:159-175), with test_returns_false_when_not_rebootable and test_passes_through_when_powered_on pinning both branches. Upstream half verified still open at PR 619 head 5f8767b: reboot_server still ends with an unconditional return True, ignores the send_reset results on the force path, and reads the power state through the cached get_json. Upstream work under the badfish-first sequencing; not in issue 620\u0027s current body, so it needs its own upstream item.",
+      "parentUuid": "1c7caa4d_263ab732",
       "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -604,6 +640,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a6390510_afd431a8",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T11:08:18Z",
+      "side": 1,
+      "message": "Verified and resolving as upstream. Both error paths are still present at PR 619 head 5f8767b: patch_bios keeps `if status_code \u003d\u003d 503 and i - 1 !\u003d self.retries:` (main.py:1574), so with `for i in range(self.retries)` every 503 continues and the loop falls through without raising, and there is no 400 already-committed recovery anywhere (create_job and patch_bios both route unexpected statuses through error_handler, which raises). Neither is fixable in this change without reintroducing the fork logic it deletes, so this stays gated on badfish. It is not in issue 620\u0027s current body, so it needs its own upstream item before the 1.11.0 tag.",
+      "parentUuid": "f0275aa1_fd77075c",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "400b71ce_70f6f9c4",
@@ -689,6 +743,24 @@
       "side": 1,
       "message": "Agreed: clear_pending_bios exists in no upstream version. Tracked for the upstream port (#620); until then the wrapper degrades to a logged False via the dispatcher.",
       "parentUuid": "70380ce6_50da2de8",
+      "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "97a4ba90_99a4e930",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T11:08:18Z",
+      "side": 1,
+      "message": "Verified and resolving as upstream. clear_pending_bios exists in no upstream version: grep over badfish 1.10.1, master acd0fb2 and PR 619 head 5f8767b finds none of clear_pending_bios / has_pending_bios_job. PS6 calls self.badfish.clear_pending_bios() (badfish.py:229); on a package without it the AttributeError escapes the plugin\u0027s except BadfishException and the dispatcher\u0027s broad except turns it into a logged False (dispatchers/hardware.py:144-148), so pending BIOS config is not cleared on the rebuild retry paths until the port lands. Gated on badfish under the badfish-first sequencing; not in issue 620\u0027s current body (that tracks only the pending BIOS reader and the reboot kwarg, both now in PR 619), so this needs its own upstream item before the 1.11.0 tag.",
+      "parentUuid": "400b71ce_70f6f9c4",
       "revId": "773231eea63d28329505d32e017fcc69ac9d3eac",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
