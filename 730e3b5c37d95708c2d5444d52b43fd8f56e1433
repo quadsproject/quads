@@ -3,6 +3,23 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "b4c2fd2b_b79ccb03",
+        "filename": "requirements.txt",
+        "patchSetId": 6
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T13:33:27Z",
+      "side": 1,
+      "message": "probe",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "47137d2f_888b19c8",
         "filename": "tests/unit/test_badfish_plugin.py",
         "patchSetId": 6
