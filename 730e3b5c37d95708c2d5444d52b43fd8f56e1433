@@ -20,6 +20,92 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "def0bf6b_bf20e4df",
+        "filename": "requirements.txt",
+        "patchSetId": 6
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T13:37:49Z",
+      "side": 1,
+      "message": "Gate note for the record, no change requested now: \u003e\u003d1.10.1 is a false floor for this code - the wrapper calls set_bios_attribute(attributes, reboot\u003dFalse) and get_pending_bios_attribute(), both of which first exist in PR 619\u0027s release (verified against the installed 1.10.1 wheel). A compliant 1.10.1 install passes import and init, then every Dell rebuild aborts mid-move with misleading \"Could not read/set BIOS attribute\" logs.\n\nGate plan: once badfish 1.11.x is tagged AND available in both channels (PyPI here and in setup.cfg, the Fedora badfish package for the RPM path), land the bump to the tag in all three pins (requirements.txt:3, setup.cfg, rpm/quads.spec:51) as the FINAL patchset of this change - not a separate follow-up - so the merged tree is never installable-but-broken. Not before the tag exists: an unsatisfiable floor mid-flight turns CI red on every patchset.",
+      "parentUuid": "b4c2fd2b_b79ccb03",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e3c93b47_be063c4b",
+        "filename": "requirements.txt",
+        "patchSetId": 6
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T13:37:49Z",
+      "side": 1,
+      "message": "Two amend-time items on the commit message itself, to fold into the final patchset that carries the floor bump:\n\n- Subject typo: \"in lieue of\" -\u003e \"in lieu of\". This becomes the permanent merge title.\n- Issue footer: every recent substantive commit carries one (Implements #105, Closes #231, fixes #774...). This change is exactly quadsproject/quads#775 (\"Replace vendored badfish module with the upstream badfish package\", opened for this change) - worth an \"Implements: https://github.com/quadsproject/quads/issues/775\".",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "23504a96_a5c14a0b",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T13:37:49Z",
+      "side": 1,
+      "message": "Minor accuracy note, no action needed: upstream set_power_state returns None only in the \"off\" branch; for state\u003d\"on\" with an unreachable BMC it falls through to _response.status and raises AttributeError before any None return, so this guard can only ever fire for power-off. Net behavior is identical either way (the dispatcher\u0027s broad except turns both into a failed move) - only the comment\u0027s contract claim is slightly broader than reality, and the power-on failure log reads AttributeError instead. One-line comment tweak if you touch this file for the detach suggestion.",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0ed1b413_5d78d0ac",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T13:37:49Z",
+      "side": 1,
+      "message": "The one gap fixable in this patchset: the vendored code checked check_remote_image() first and returned True with nothing attached; upstream POSTs DetachISOImage unconditionally and returns False on any non-200, so every Dell move of a host with no remote image logs a badfish ERROR plus a \"Could not detach remote image\" warning. cleanup_virtual_media\u0027s caller ignores the bool, so this is log noise only - but it fires on the common path and trains people to ignore move logs. Upstream exposes check_remote_image, so the old semantics come back in three lines:\n\n```suggestion\n            if not await self.badfish.check_remote_image():\n                return True\n            return await self.badfish.detach_remote_image()\n```\n\nplus one contract test asserting the skip-when-not-attached, following the existing wrapper-test pattern. Non-blocking suggestion - a trivial follow-up works too. (Checked unmount_virtual_media for the same pattern: clean, the upstream Dell branch is the vendored code ported.)",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "806cc6ee_13f5103f",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 229,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-11T13:37:49Z",
+      "side": 1,
+      "message": "Verified all the way through: clear_pending_bios exists in no badfish release - not 1.10.1, not master (acd0fb2), and not PR 619 head (5f8767b) - while three rebuild paths reach this call and abort on the resulting AttributeError: the stale-pending first contact (_ensure_bootmode), the set-failure retry (_apply_bootmode_with_retry), and the re-staged loop (_settle_pending_bootmode). The dispatcher converts it to False and standard.py aborts the rebuild, so a Dell host with a leftover staged BootMode fails every rebuild until it is manually cleared in the iDRAC. Fail-closed with a named error, so this is an availability gap, not a wrong-success.\n\nNot fixable here without putting the DellManager.ClearPending logic back into quads - exactly the vendored code this change removes - so it stays upstream/sequencing per the earlier thread. But the agreed 1.11.0 gate does not close it: PR 619 does not add it and no badfish issue tracks it today (#620 covers only the pending reader and the reboot flag).\n\nAsk (a link, not a code change): file the upstream badfish issue/PR for the port - the vendored implementation (deleted in this change, tools/external/badfish.py:997 in the parent) is ready-made - and drop the link here before or at the floor bump.",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "47137d2f_888b19c8",
         "filename": "tests/unit/test_badfish_plugin.py",
         "patchSetId": 6
