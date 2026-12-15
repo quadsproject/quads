@@ -1,0 +1,123 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2499734a_43f4367a",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 36
+      },
+      "lineNbr": 2225,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T11:09:45Z",
+      "side": 1,
+      "message": "Nit: the omit_network_move parsing here duplicates the non-dry-run branch above (functionally identical, only the loop var differs). Worth one helper so a future change to the omit rule is made once.",
+      "revId": "bb464d3d3c42561f6ee2f7a70be27f2ea303c617",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cdfd7a47_72bef3bf",
+        "filename": "src/quads/plugins/builtin/switches/network.py",
+        "patchSetId": 36
+      },
+      "lineNbr": 413,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T11:09:45Z",
+      "side": 1,
+      "message": "has_fec substring test also matches the \u0027no error-correction encoding reed-solomon\u0027 line this driver itself writes (recipe set_port_qinq/public, and tools/external/arista.py:133). On a non-FEC Arista port (speed_fec False) whose running-config renders that \u0027no\u0027 line, has_fec becomes True, so `not has_fec` is False -\u003e speed_ok False -\u003e verify() reports a false speed/FEC mismatch on every run, and with --change re-applies set_port endlessly. Hardware-conditional (fires where RS-FEC is the port default so EOS persists the \u0027no\u0027 form). Same bug pre-exists at builtin/switches/arista.py:290. Fix: exact-line match, e.g. any(l \u003d\u003d \u0027error-correction encoding reed-solomon\u0027 for l in lines).",
+      "revId": "bb464d3d3c42561f6ee2f7a70be27f2ea303c617",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5fa41a28_c2bffe85",
+        "filename": "src/quads/plugins/switch_drivers.py",
+        "patchSetId": 36
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T11:09:45Z",
+      "side": 1,
+      "message": "An unknown or mis-cased switch_vendor bricks server startup. switch_vendor is a free-form column (models.py:568) with no whitelist at the write boundary (interfaces.py:56), but this coverage check flags any vendor with count\u003e0 not in the enabled set, and app.py makes it a hard startup gate (default on, systemd Restart\u003dalways). One interface set to \u0027cisco\u0027 (typo) or \u0027Juniper\u0027 (wrong case) -\u003e create_app RuntimeError -\u003e crash-loop, with a misleading \"the \u0027cisco\u0027 switch driver is disabled\" message and no CLI remedy (--network-plugin rejects unknown names). Affects the default juniper-only config. Suggest validating switch_vendor at the interface write boundary, or distinguishing unknown-vendor from known-but-disabled here.",
+      "revId": "bb464d3d3c42561f6ee2f7a70be27f2ea303c617",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0da34b15_55e3810d",
+        "filename": "src/quads/plugins/switch_drivers.py",
+        "patchSetId": 36
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T11:09:45Z",
+      "side": 1,
+      "message": "Nit: the temp-file cleanup catches only (OSError, YAMLError); if yaml.dump raises anything else the .plugins.yml.* temp dotfile is left behind (original stays intact, so still atomic). A finally-with-flag or broader cleanup would avoid the litter.",
+      "revId": "bb464d3d3c42561f6ee2f7a70be27f2ea303c617",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c0520385_fd1a9c54",
+        "filename": "src/quads/tools/external/switch_cli.py",
+        "patchSetId": 36
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T11:09:45Z",
+      "side": 1,
+      "message": "Low/defense-in-depth: pexpect.spawn(str) splits on whitespace (no shell), so a switch_ip containing a space injects extra argv to ssh (e.g. \u00271.2.3.4 -oProxyCommand\u003d...\u0027) and a newline in switch_port injects a second CLI line via sendline. Values are admin/DB-sourced (no end-user path) and VLANs are int()-cast, so exposure is low, but passing spawn an argv list, or rejecting whitespace in switch_ip/switch_port at the API boundary, would close it.",
+      "revId": "bb464d3d3c42561f6ee2f7a70be27f2ea303c617",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d95ecac6_04b27696",
+        "filename": "src/quads/tools/external/switch_cli.py",
+        "patchSetId": 36
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T11:09:45Z",
+      "side": 1,
+      "message": "Nit: confirm_answer is compared `!\u003d \"y\"` exactly, so a natural value like confirm_answer: \u0027yes\u0027 is treated as \"do not confirm\" and the op fails closed. Normalize (startswith \u0027y\u0027) or document that it must be exactly \u0027y\u0027.",
+      "revId": "bb464d3d3c42561f6ee2f7a70be27f2ea303c617",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "198dc793_b6ec68d1",
+        "filename": "src/quads/tools/external/switch_cli.py",
+        "patchSetId": 36
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T11:09:45Z",
+      "side": 1,
+      "message": "Low/hardening: validate() compiles the parse pattern but not login_prompt, config_prompt or error_prefixes, yet _connect/_command feed all of those to pexpect.expect which treats them as regex. A custom recipe with a regex metachar in a prompt/prefix passes this fail-closed startup check, then throws an uncaught re.error at first switch I/O (only pexpect exceptions are caught). Related: error_prefixes are regex in expect() (line 116) but literal in startswith() (_check_errors), two meanings for one value; and _run_get returns int(value) if value.isdigit() (line 189) where group(1) can be None for an optional/alt capture group -\u003e AttributeError. Shipped recipes are safe; this only bites custom recipes. Suggest compiling the prompts/prefixes in validate() and guarding group(1) is None.",
+      "revId": "bb464d3d3c42561f6ee2f7a70be27f2ea303c617",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
