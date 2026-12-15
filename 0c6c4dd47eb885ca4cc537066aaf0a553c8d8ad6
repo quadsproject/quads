@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1aa8354b_7156a55c",
+        "filename": "src/quads/server/dao/schedule.py",
+        "patchSetId": 10
+      },
+      "lineNbr": 382,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-15T12:03:08Z",
+      "side": 1,
+      "message": "Verified against parent 50882c2: is_host_available (line 414, unchanged) has no Assignment.active filter while this count does. Lingering future rows from terminated assignments oversubscribe the model by one host per row; tracked upstream as https://github.com/quadsproject/quads/issues/746.",
+      "revId": "0c6c4dd47eb885ca4cc537066aaf0a553c8d8ad6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
