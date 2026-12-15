@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c48fe62c_264f351f",
+        "filename": "src/quads/config.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T10:40:50Z",
+      "side": 1,
+      "message": "Minor: PyYAML parses off/no/false as bool False, and int(False) is 0 with no exception, so `ssm_model_limit_default: off` (or a per-model `- r660: no` at line 163) silently sets 0% - the whole pool / that model is disabled with no warning, unlike the malformed-string path at line 139. on/yes -\u003e 1%. An isinstance(x, bool) guard (warn + fall back to 100 / skip) before int() would close it. Same int() also truncates floats silently (99.9 -\u003e 99, 0.5 -\u003e 0).",
+      "revId": "2de43826b162fae6fceaf299f2fe8fdf5381e028",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "87dea835_4f682662",
+        "filename": "src/quads/server/blueprints/schedules.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 592,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T10:40:50Z",
+      "side": 1,
+      "message": "Nit: if the edited host already holds a second overlapping self-schedule of the same model, it is counted in _new_hosts via that other row, so occupancy is effectively len(_new_hosts)+1 and a neutral edit can be falsely rejected. Narrow (needs the host to self-overlap, which the PATCH path\u0027s missing availability re-check allows). Not worth blocking on.",
+      "revId": "2de43826b162fae6fceaf299f2fe8fdf5381e028",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5ac81c32_1b034021",
+        "filename": "src/quads/server/dao/schedule.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 391,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-15T10:40:50Z",
+      "side": 1,
+      "message": "Question on the Assignment.active filter (the PS8 fix for the leftover-row false-rejection): terminate_assignment only truncates current-window schedules, so future-dated rows on a terminated self-schedule assignment linger. is_host_available has no active filter, so such a row still blocks its host - but this numerator excludes it. For a future window covered by lingering terminated rows, those occupied-but-uncounted hosts free pool slots for others, so the per-model cap can be oversubscribed (test_ssm_model_limit_ignores_terminated_assignment books a 2nd host at limit\u003d1 for exactly this reason). Intended? The consistent fix is to also truncate future schedules on terminate, which is pre-existing / out of scope - flagging so the trade-off is explicit.",
+      "revId": "2de43826b162fae6fceaf299f2fe8fdf5381e028",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
