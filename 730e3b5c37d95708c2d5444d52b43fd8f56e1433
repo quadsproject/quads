@@ -196,6 +196,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "9720fb49_a1bbacc0",
+        "filename": "src/quads/plugins/builtin/hardware/badfish.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 229,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-15T08:33:52Z",
+      "side": 1,
+      "message": "The link has landed: quadsproject/badfish#621 (https://github.com/quadsproject/badfish/issues/621) tracks the clear_pending_bios port with the vendored DellManager.ClearPending reference (RAC1035 nothing-to-clear, SYS011 busy/retry), plus the patch_bios 503/400 paths, reboot_server verification, and the power-state read semantics, each cross-linked to quadsproject/quads#775 and this change. PR 619\u0027s remaining ask is satisfied by it. Resolving.",
+      "parentUuid": "806cc6ee_13f5103f",
+      "revId": "730e3b5c37d95708c2d5444d52b43fd8f56e1433",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "47137d2f_888b19c8",
         "filename": "tests/unit/test_badfish_plugin.py",
         "patchSetId": 6
