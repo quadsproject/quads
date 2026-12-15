@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "e536f3f0_45a11877",
+        "filename": "src/quads/config.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-15T11:37:29Z",
+      "side": 1,
+      "message": "Fixed in PS10: both normalizers now reject bool before the int() coercion (PyYAML\u0027s off/no/false and on/yes), falling back the same way as any other malformed value - one warning and 100 for the default, or skip for a per-model entry. Added test_bool_default_warns_and_uses_100 and test_bool_model_value_warned_and_skipped. Left the float-truncation point as-is: int(99.9) \u003d\u003d 99 is a reasonable read of a percentage field, not a silent full-disable like the bool case. Thanks.",
+      "parentUuid": "c48fe62c_264f351f",
+      "revId": "2de43826b162fae6fceaf299f2fe8fdf5381e028",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "87dea835_4f682662",
         "filename": "src/quads/server/blueprints/schedules.py",
         "patchSetId": 9
@@ -48,6 +66,24 @@
       "writtenOn": "2026-12-15T10:40:50Z",
       "side": 1,
       "message": "Question on the Assignment.active filter (the PS8 fix for the leftover-row false-rejection): terminate_assignment only truncates current-window schedules, so future-dated rows on a terminated self-schedule assignment linger. is_host_available has no active filter, so such a row still blocks its host - but this numerator excludes it. For a future window covered by lingering terminated rows, those occupied-but-uncounted hosts free pool slots for others, so the per-model cap can be oversubscribed (test_ssm_model_limit_ignores_terminated_assignment books a 2nd host at limit\u003d1 for exactly this reason). Intended? The consistent fix is to also truncate future schedules on terminate, which is pre-existing / out of scope - flagging so the trade-off is explicit.",
+      "revId": "2de43826b162fae6fceaf299f2fe8fdf5381e028",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "91c678f9_35845df0",
+        "filename": "src/quads/server/dao/schedule.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 391,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-15T11:37:29Z",
+      "side": 1,
+      "message": "Confirmed - same shape as F5 from the original PS7 review. terminate_assignment only rewinds current-window rows (schedules are permanent cloud history, never truncated), so a lingering future-dated row on a terminated assignment stays correctly excluded from the pool count here but still blocks its own host via is_host_available (no active filter there) - the model can be oversubscribed by one host per lingering row, exactly what your test math shows. Intentional-by-omission, not by design: the consistent fix is truncating future rows on terminate, a separate, pre-existing behavior change out of scope for this RFE. Added a comment at the call site in PS10 documenting the trade-off so it\u0027s explicit in the code, not just in review history. Thanks for flagging it.",
+      "parentUuid": "5ac81c32_1b034021",
       "revId": "2de43826b162fae6fceaf299f2fe8fdf5381e028",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
