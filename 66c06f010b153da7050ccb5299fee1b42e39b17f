@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "89b9e41c_1754939b",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 6
+      },
+      "lineNbr": 2284,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-16T21:50:38Z",
+      "side": 1,
+      "message": "Note, not an issue: a non-numeric string in move_concurrency raises ValueError here and aborts --move-hosts at startup. Fail-fast is fine for a hand-edited config, and the clamp already handles 0 / empty / negative.",
+      "revId": "66c06f010b153da7050ccb5299fee1b42e39b17f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
