@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "3acc0697_451df53c",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-16T20:27:19Z",
+      "side": 1,
+      "message": "Fixed in PS2: _init_hardware constructs HardwareDispatcher(self._plugin_manager or get_plugin_manager()) directly. Tests now patch standard.HardwareDispatcher with side_effect, so the construction path is what they exercise.",
+      "parentUuid": "e9397cfa_0412de87",
+      "revId": "459beb20cb51326797c87cadf7286e7225c2f14d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "e6a07a5b_55d8b4a8",
         "filename": "src/quads/plugins/builtin/release/standard.py",
         "patchSetId": 1
@@ -37,6 +55,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "36e30c57_8ad8f487",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-16T20:27:19Z",
+      "side": 1,
+      "message": "Fixed in PS3: the entry is popped in the success tail of move_and_rebuild and in _update_host_on_failure, so every exit releases the dispatcher and its BMC session.",
+      "parentUuid": "e6a07a5b_55d8b4a8",
+      "revId": "459beb20cb51326797c87cadf7286e7225c2f14d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "74701ffb_bb4b87f6",
         "filename": "src/quads/plugins/builtin/release/standard.py",
         "patchSetId": 1
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-16T19:58:46Z",
       "side": 1,
       "message": "With ok True the entry exists and get_vendor() just returned from this same dispatcher, so the fallback returns None again. Dead branch: drop it, or have prepare_host_hardware convey the missing vendor.",
+      "revId": "459beb20cb51326797c87cadf7286e7225c2f14d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0e30ee33_50e2a3d8",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 275,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-16T20:27:19Z",
+      "side": 1,
+      "message": "Dropped in PS3. Same dispatcher, same call, same None; the branch could only re-return None.",
+      "parentUuid": "74701ffb_bb4b87f6",
       "revId": "459beb20cb51326797c87cadf7286e7225c2f14d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
