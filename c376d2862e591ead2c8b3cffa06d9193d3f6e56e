@@ -18,6 +18,40 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "61a0a94b_5ed310be",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 2284,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-16T20:50:15Z",
+      "side": 1,
+      "message": "The removed TODO tied Semaphore(1) to Foreman issue 27953, a Foreman-side concern, not the BMC rebinding this patch fixes. The whole provisioning sequence (mark_for_build / put_parameters / owner_id in prepare_host_provisioning) now runs up to move_concurrency-wide. The commit message says the host-param race is gone because host state lives in the QUADS DB, but prepare_host_provisioning still issues those per-host writes to Foreman. Can you confirm 27953 is actually resolved server-side (or that it was purely QUADS-side state that is now removed)? The per-host hardware dispatcher fix does not by itself cover the original Foreman reason the gate was 1.",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f71da680_922dd3ca",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 2284,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-16T20:50:15Z",
+      "side": 1,
+      "message": "Nit: move_concurrency is unvalidated. 0 makes the gather deadlock silently (Semaphore(0) never acquires), an empty YAML value is None -\u003e Semaphore(None) TypeError, and a negative value -\u003e ValueError. Only bites on operator misconfig. A clamp like max(1, int(conf.get(\"move_concurrency\") or 10)) covers 0/None/empty; note a bare int(None) still raises, so None has to be handled before int().",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "98eb8670_7c81e6b4",
@@ -31,6 +65,40 @@
       "writtenOn": "2026-12-16T20:33:15Z",
       "side": 1,
       "message": "Nit: the `or get_plugin_manager()` fallback builds a global manager with default config if a caller ever skips the argument, and later dispatchers would silently bind that manager\u0027s plugin set. Requiring the manager (or logging the fallback) keeps this deterministic.",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "29865682_529badb2",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 346,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-16T20:50:15Z",
+      "side": 1,
+      "message": "Nit: badfish uses HTTP Basic auth with a fresh aiohttp ClientSession per request and holds no persistent Redfish/BMC session, so pop() only drops the Python reference (forcing re-init next time). The \u0027and its BMC session\u0027 clause has no referent; consider dropping it.",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3c08262b_276afe75",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 347,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-16T20:50:15Z",
+      "side": 1,
+      "message": "Nit: this pop (and the one in _update_host_on_failure) covers every explicit return, but if update_schedule / update_host at 327-343 raise (APIServerException is uncaught here), move_and_rebuild unwinds without popping and the entry lingers for the life of the process (ReleaseDispatcher swallows the exception and returns False). Low impact: bounded by host count, the CLI is short-lived, and retries pop-before-create. Just flagging the one remaining gap.",
       "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
