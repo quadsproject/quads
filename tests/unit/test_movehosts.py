@@ -50,7 +50,7 @@ def _run_movehosts(
         patch("quads.cli.cli.conf") as conf_mock,
         patch("quads.cli.cli.Assignment") as assignment_cls,
     ):
-        conf_mock.get.side_effect = conf_get or (lambda *a, **k: None)
+        conf_mock.get.side_effect = conf_get or (lambda key, default=None, *a, **k: default)
         assignment_cls.return_value.from_dict.return_value = (
             from_dict_return if from_dict_return is not None else MagicMock(wipe=False)
         )
@@ -127,7 +127,9 @@ def test_movehosts_switch_configure_exception_holds_flag():
 
 def test_movehosts_omit_network_move_skips_switch():
     """Hosts/clouds in omit_network_move must skip switch configuration."""
-    ns = _run_movehosts(conf_get=lambda key=None, *a, **k: "cloud02" if key == "omit_network_move" else None)
+    ns = _run_movehosts(
+        conf_get=lambda key, default=None, *a, **k: "cloud02" if key == "omit_network_move" else default
+    )
 
     ns.configure.assert_not_awaited()
     assert not _applied_true_calls(ns.quads)
