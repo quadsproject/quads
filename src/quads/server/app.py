@@ -18,6 +18,7 @@ from quads.server.dao.baseDao import InvalidArgument
 from quads.server.models import User, db, Role, migrate
 from quads.helpers.timeutil import format_http_date
 from quads.plugins.manager import get_plugin_manager
+from quads.server.sentry import init_sentry
 from quads.tools.foreman_setup import start_foreman_rbac_thread
 
 
@@ -85,6 +86,7 @@ def create_app(test_config=None) -> Flask:
                 '(generate one with: python3 -c "import secrets; print(secrets.token_urlsafe(48))")'
             )
         flask_app.config["SECRET_KEY"] = secret_key
+        init_sentry(flask_app)
     else:
         # load the test config if passed in; it owns SECRET_KEY
         flask_app.config.from_object(test_config)
