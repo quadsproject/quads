@@ -54,6 +54,42 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "6dd7123e_d8acd7c4",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 2284,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-16T21:43:06Z",
+      "side": 1,
+      "message": "Foreman\u0027s scope here has narrowed for a while now: it only marks hosts for build (which gates provisioning), sets the OS, and handles RBAC. The host-parameter state 27953 was about now lives in the QUADS DB, not in Foreman params. That said, I can\u0027t confirm 27953 is actually fixed server-side -- we\u0027re running an older Foreman version and haven\u0027t verified against its tracker. That uncertainty is exactly why move_concurrency defaults to a bounded 10 instead of removing the cap: it\u0027s a deliberate, conservative bound, not a claim that unbounded Foreman writes are proven safe. Worth noting the Supermicro branch has always called this same prepare_host_provisioning with zero semaphore (fully concurrent, pre-existing, untouched by this patch) with no reported issues, though that\u0027s typically a smaller N than move_concurrency\u003d10 reaches. Separately, Foreman API load matters here regardless of 27953: quads-lib also hits Foreman for inventory views and our largest lab has 1000+ bare-metal hosts, so keeping provisioning calls bounded is a QoS concern on its own.",
+      "parentUuid": "61a0a94b_5ed310be",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "694589cb_179195f6",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 2284,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-16T21:43:06Z",
+      "side": 1,
+      "message": "Fixed in PS6: clamped to max(1, int(conf.get(\"move_concurrency\", 10) or 10)) so 0, an empty YAML value, and negatives fall back to a safe bound instead of deadlocking or raising. Added a regression test (test_movehosts_clamps_invalid_move_concurrency).",
+      "parentUuid": "f71da680_922dd3ca",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "98eb8670_7c81e6b4",
         "filename": "src/quads/plugins/builtin/release/standard.py",
         "patchSetId": 5
@@ -88,6 +124,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "cc470cde_ba7447dc",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 346,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-16T21:43:06Z",
+      "side": 1,
+      "message": "Fixed in PS6, dropped the inaccurate \"and its BMC session\" clause.",
+      "parentUuid": "29865682_529badb2",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "3c08262b_276afe75",
         "filename": "src/quads/plugins/builtin/release/standard.py",
         "patchSetId": 5
@@ -99,6 +153,24 @@
       "writtenOn": "2026-12-16T20:50:15Z",
       "side": 1,
       "message": "Nit: this pop (and the one in _update_host_on_failure) covers every explicit return, but if update_schedule / update_host at 327-343 raise (APIServerException is uncaught here), move_and_rebuild unwinds without popping and the entry lingers for the life of the process (ReleaseDispatcher swallows the exception and returns False). Low impact: bounded by host count, the CLI is short-lived, and retries pop-before-create. Just flagging the one remaining gap.",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7c126977_5dc83bfc",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 347,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-16T21:43:06Z",
+      "side": 1,
+      "message": "Agreed, leaving this as-is: low impact given the short-lived CLI process and pop-before-create on retry.",
+      "parentUuid": "3c08262b_276afe75",
       "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
