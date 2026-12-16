@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "59d0de3f_7cb378bd",
+        "filename": "src/quads/cli/cli.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 2284,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-16T20:33:15Z",
+      "side": 1,
+      "message": "Good bound: tunable per deployment via conf, with a sane default of 10. Fixture updates match the real Config.get(key, default) signature.",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "98eb8670_7c81e6b4",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 5
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-16T20:33:15Z",
+      "side": 1,
+      "message": "Nit: the `or get_plugin_manager()` fallback builds a global manager with default config if a caller ever skips the argument, and later dispatchers would silently bind that manager\u0027s plugin set. Requiring the manager (or logging the fallback) keeps this deterministic.",
+      "revId": "c376d2862e591ead2c8b3cffa06d9193d3f6e56e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
