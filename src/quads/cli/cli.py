@@ -2278,10 +2278,10 @@ class QuadsCli:
             for result in moves:
                 _clouds[result["new"]].append(result)
 
-            # TODO:
-            #  raise the number of semaphores after this is resolved
-            #  https://projects.theforeman.org/issues/27953#change-127120
-            semaphore = asyncio.Semaphore(1)
+            # Bounded per-host hardware concurrency; per-host hardware
+            # dispatchers in the standard release plugin make parallel
+            # moves safe (quadsproject/quads#777).
+            semaphore = asyncio.Semaphore(max(1, int(conf.get("move_concurrency", 10) or 10)))
             release_dispatcher = get_release_dispatcher()
             switch_dispatcher = get_switch_dispatcher()
             for _cloud, results in _clouds.items():

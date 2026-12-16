@@ -50,7 +50,7 @@ def _run_movehosts(
         patch("quads.cli.cli.conf") as conf_mock,
         patch("quads.cli.cli.Assignment") as assignment_cls,
     ):
-        conf_mock.get.side_effect = conf_get or (lambda *a, **k: None)
+        conf_mock.get.side_effect = conf_get or (lambda key, default=None, *a, **k: default)
         assignment_cls.return_value.from_dict.return_value = (
             from_dict_return if from_dict_return is not None else MagicMock(wipe=False)
         )
@@ -63,7 +63,27 @@ def _run_movehosts(
         move_and_rebuild=move_and_rebuild,
         foreman_heal=foreman_heal,
         logger=cli.logger,
+        conf=conf_mock,
     )
+
+
+def test_movehosts_reads_move_concurrency_from_config():
+    """The hardware semaphore bound comes from move_concurrency (default 10)."""
+    ns = _run_movehosts()
+
+    ns.conf.get.assert_any_call("move_concurrency", 10)
+
+
+def test_movehosts_clamps_invalid_move_concurrency():
+    """0 (silent Semaphore(0) deadlock), None (empty YAML value) and negative
+    values (ValueError) must clamp to a safe, usable bound instead of being
+    passed straight to asyncio.Semaphore()."""
+    for configured in (0, None, -3):
+        ns = _run_movehosts(
+            conf_get=lambda key, default=None, *a, _v=configured, **k: _v if key == "move_concurrency" else default
+        )
+        semaphore = ns.move_and_rebuild.call_args.args[2]
+        assert semaphore._value >= 1
 
 
 def _applied_true_calls(quads):
@@ -127,7 +147,9 @@ def test_movehosts_switch_configure_exception_holds_flag():
 
 def test_movehosts_omit_network_move_skips_switch():
     """Hosts/clouds in omit_network_move must skip switch configuration."""
-    ns = _run_movehosts(conf_get=lambda key=None, *a, **k: "cloud02" if key == "omit_network_move" else None)
+    ns = _run_movehosts(
+        conf_get=lambda key, default=None, *a, **k: "cloud02" if key == "omit_network_move" else default
+    )
 
     ns.configure.assert_not_awaited()
     assert not _applied_true_calls(ns.quads)

@@ -123,3 +123,7 @@ default_pxe_interface: em2
 # This example would omit all hosts containing any of these values in their address/hostname
 # and also omit network automation portion for any hosts moving to cloud14.
 omit_network_move:
+# Number of hosts the --move-hosts command moves through the hardware and
+# provisioning pipeline at the same time. Each host gets its own hardware
+# dispatcher, so this only bounds load on Foreman and the iDRAC fleet.
+move_concurrency: 10
