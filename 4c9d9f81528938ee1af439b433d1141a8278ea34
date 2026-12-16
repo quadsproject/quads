@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c59b082_760e943f",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-16T20:55:03Z",
+      "side": 1,
+      "message": "sentry-sdk 1.14.0 does not know the include_local_variables option: 1.x _get_options raises TypeError: Unknown option for any key missing from DEFAULT_OPTIONS (verified against the 1.14.0 wheel, where the option first appears in 1.17.0). setup.cfg pins sentry-sdk\u003e\u003d1.14.0, so an environment that resolves exactly 1.14.x gets an exception out of init_sentry inside create_app and quads-server fails to start, which contradicts the commit\u0027s 1.x compatibility claim. Fix: bump the floor to sentry-sdk\u003e\u003d1.17.0 (or drop the kwarg when the installed SDK is 1.x). ca_certs and traces_sample_rate are fine in 1.14.0.",
+      "revId": "4c9d9f81528938ee1af439b433d1141a8278ea34",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0dda7113_41ffd9d4",
+        "filename": "src/quads/tools/conf_check.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 221,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-16T20:55:03Z",
+      "side": 1,
+      "message": "Nit: this check reads SENTRY_DSN/SENTRY_CA_CERTS but ignores SENTRY_ENABLED, while init_sentry lets the env var override sentry.enabled. A deployment enabled only via SENTRY_ENABLED\u003dtrue with no DSN passes conf_check cleanly. Consider honoring SENTRY_ENABLED here so the pre-flight matches runtime behavior.",
+      "revId": "4c9d9f81528938ee1af439b433d1141a8278ea34",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
