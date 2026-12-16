@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e9397cfa_0412de87",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-16T19:58:46Z",
+      "side": 1,
+      "message": "get_hardware_dispatcher() returns a module singleton (hardware.py _dispatcher_instance): every host rebinds the same instance, so parallel moves send one host\u0027s commands to another host\u0027s BMC, the race this change is meant to fix. Build HardwareDispatcher(self._plugin_manager) per host, or add a fresh-instance path to the factory. The new tests stub the factory with side_effect, so the singleton path stays untested.",
+      "revId": "459beb20cb51326797c87cadf7286e7225c2f14d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e6a07a5b_55d8b4a8",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-16T19:58:46Z",
+      "side": 1,
+      "message": "hardware_dispatchers never shrinks on success, so a long-lived process keeps one dispatcher and plugin session per host ever moved. Clear the entry once the move completes.",
+      "revId": "459beb20cb51326797c87cadf7286e7225c2f14d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "74701ffb_bb4b87f6",
+        "filename": "src/quads/plugins/builtin/release/standard.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 275,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-16T19:58:46Z",
+      "side": 1,
+      "message": "With ok True the entry exists and get_vendor() just returned from this same dispatcher, so the fallback returns None again. Dead branch: drop it, or have prepare_host_hardware convey the missing vendor.",
+      "revId": "459beb20cb51326797c87cadf7286e7225c2f14d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
