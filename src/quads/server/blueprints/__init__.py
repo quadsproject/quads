@@ -5,6 +5,7 @@ from flask import Response, jsonify, make_response, request, g
 
 from quads.config import Config
 from quads.server.models import Role, User, db
+from quads.server.sentry import capture_exception, set_user_context
 
 
 def parse_int_or_response(value, resource_name):
@@ -70,6 +71,7 @@ def check_access(roles):
                             }
                             return Response(response=json.dumps(response), status=403)
                     except Exception as e:
+                        capture_exception(e)
                         response = {
                             "message": "Something went wrong",
                             "error": str(e),
@@ -117,6 +119,7 @@ def check_access(roles):
                 }
                 return Response(response=json.dumps(response), status=400)
             g.current_user = current_user
+            set_user_context(current_user)
             return f(*args, **kwargs)
 
         return decorated_function

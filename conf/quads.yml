@@ -123,3 +123,18 @@ default_pxe_interface: em2
 # This example would omit all hosts containing any of these values in their address/hostname
 # and also omit network automation portion for any hosts moving to cloud14.
 omit_network_move:
+
+# Optional Sentry error & performance monitoring for quads-server (self-hosted or SaaS).
+# Requires the optional 'python3-sentry-sdk' RPM (or 'pip install quads[sentry]').
+# Values may also be overridden via SENTRY_ENABLED, SENTRY_DSN, SENTRY_ENVIRONMENT,
+# SENTRY_CA_CERTS, and SENTRY_TRACES_SAMPLE_RATE environment variables.
+sentry:
+  enabled: false
+  dsn: ""
+  # Defaults to lab_name (from quadsweb.yml) or "production" if left blank
+  environment: ""
+  # Optional PEM CA bundle path for self-hosted Sentry with a private/self-signed CA.
+  # On RHEL/Rocky/Fedora this defaults to /etc/pki/tls/certs/ca-bundle.crt when present.
+  ca_certs: ""
+  # Performance tracing sample rate between 0.0 (disabled) and 1.0 (100%)
+  traces_sample_rate: 0.0

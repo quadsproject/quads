@@ -76,6 +76,7 @@ Requires: python3-authlib >= 1.3.0
 Requires: logrotate >= 3.0
 Requires: postgresql >= 15.4
 Requires: postgresql-server >= 15.4
+Suggests: python3-sentry-sdk
 
 AutoReq: no
 

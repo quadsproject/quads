@@ -1,3 +1,4 @@
+import importlib.util
 import logging
 import os
 import sys
@@ -159,6 +160,7 @@ def check_default_values(conf_dir):
 
     findings.extend(_check_oauth_defaults(conf_dir, loaded))
     findings.extend(_check_missing_api_secret_key(conf_dir, loaded))
+    findings.extend(_check_sentry_config(conf_dir, loaded))
     return findings
 
 
@@ -183,6 +185,95 @@ def _check_missing_api_secret_key(conf_dir, loaded):
             ),
         )
     ]
+
+
+def _check_sentry_config(conf_dir, loaded):
+    quads_path = os.path.join(conf_dir, "quads.yml")
+    if "quads.yml" not in loaded and os.path.isfile(quads_path):
+        try:
+            with open(quads_path, "r") as f:
+                loaded["quads.yml"] = yaml.safe_load(f) or {}
+        except yaml.YAMLError:
+            return []
+
+    data = loaded.get("quads.yml")
+    if not isinstance(data, dict):
+        return []
+
+    sentry_cfg = data.get("sentry")
+    if sentry_cfg is None:
+        return []
+    if not isinstance(sentry_cfg, dict):
+        return [
+            CheckFinding(
+                file="quads.yml",
+                check_type="sentry_config",
+                severity="error",
+                key="sentry",
+                message="'sentry' must be a YAML mapping",
+            )
+        ]
+
+    if not sentry_cfg.get("enabled", False):
+        return []
+
+    findings = []
+    dsn = (os.environ.get("SENTRY_DSN") or sentry_cfg.get("dsn") or "").strip()
+    if not dsn:
+        findings.append(
+            CheckFinding(
+                file="quads.yml",
+                check_type="sentry_config",
+                severity="error",
+                key="sentry.dsn",
+                message="'sentry.enabled' is true, but 'sentry.dsn' (or SENTRY_DSN) is not set",
+            )
+        )
+
+    ca_certs = (os.environ.get("SENTRY_CA_CERTS") or sentry_cfg.get("ca_certs") or "").strip()
+    if ca_certs and not os.path.isfile(ca_certs):
+        findings.append(
+            CheckFinding(
+                file="quads.yml",
+                check_type="sentry_config",
+                severity="error",
+                key="sentry.ca_certs",
+                message=f"Configured 'sentry.ca_certs' file not found: {ca_certs}",
+            )
+        )
+
+    raw_rate = sentry_cfg.get("traces_sample_rate", 0.0)
+    if raw_rate is not None and raw_rate != "":
+        try:
+            rate = float(raw_rate)
+            if isinstance(raw_rate, bool) or rate < 0.0 or rate > 1.0:
+                raise ValueError
+        except (TypeError, ValueError):
+            findings.append(
+                CheckFinding(
+                    file="quads.yml",
+                    check_type="sentry_config",
+                    severity="error",
+                    key="sentry.traces_sample_rate",
+                    message="'sentry.traces_sample_rate' must be a number between 0.0 and 1.0",
+                )
+            )
+
+    if importlib.util.find_spec("sentry_sdk") is None:
+        findings.append(
+            CheckFinding(
+                file="quads.yml",
+                check_type="sentry_config",
+                severity="warning",
+                key="sentry.enabled",
+                message=(
+                    "'sentry.enabled' is true, but 'sentry-sdk' is not installed "
+                    "(install python3-sentry-sdk or quads[sentry])"
+                ),
+            )
+        )
+
+    return findings
 
 
 def _check_oauth_defaults(conf_dir, loaded):
