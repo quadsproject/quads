@@ -453,3 +453,100 @@ class TestMoveAndRebuildBmcReset:
         bmc.wait_ready.assert_not_awaited()
         configure.assert_awaited_once()
         assert order == ["configure"]
+
+
+class TestPerHostHardwareDispatchers:
+    def _host(self, name):
+        host = MagicMock()
+        host.name = name
+        host.rack = "rack01"
+        host.uloc = "u10"
+        host.blade = "blade1"
+        return host
+
+    def _dispatcher(self, vendor="Dell"):
+        dispatcher = MagicMock()
+        dispatcher.init = AsyncMock(return_value=True)
+        dispatcher.get_vendor = MagicMock(return_value=vendor)
+        dispatcher.set_power_state = AsyncMock(return_value=True)
+        return dispatcher
+
+    @pytest.mark.asyncio
+    async def test_two_hosts_get_distinct_dispatchers(self, plugin):
+        host_a = self._host("host-a.example.com")
+        host_b = self._host("host-b.example.com")
+        dispatchers = [self._dispatcher(), self._dispatcher()]
+
+        with patch(
+            "quads.plugins.builtin.release.standard.get_hardware_dispatcher",
+            side_effect=dispatchers,
+        ):
+            first = await plugin._init_hardware(host_a)
+            second = await plugin._init_hardware(host_b)
+
+        assert first is dispatchers[0]
+        assert second is dispatchers[1]
+        assert plugin.hardware_dispatchers["host-a.example.com"] is dispatchers[0]
+        assert plugin.hardware_dispatchers["host-b.example.com"] is dispatchers[1]
+        dispatchers[0].init.assert_awaited_once_with("host-a.example.com", "rack01", "u10", "blade1")
+        dispatchers[1].init.assert_awaited_once_with("host-b.example.com", "rack01", "u10", "blade1")
+
+    @pytest.mark.asyncio
+    async def test_dispatcher_reused_within_same_host(self, plugin):
+        host = self._host("host-a.example.com")
+        dispatcher = self._dispatcher()
+
+        with patch(
+            "quads.plugins.builtin.release.standard.get_hardware_dispatcher",
+            return_value=dispatcher,
+        ):
+            first = await plugin._init_hardware(host)
+            second = await plugin._init_hardware(host)
+
+        assert first is second is dispatcher
+        dispatcher.init.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_failed_init_not_cached(self, plugin):
+        host = self._host("host-a.example.com")
+        dispatcher = self._dispatcher()
+        dispatcher.init = AsyncMock(return_value=False)
+
+        with patch(
+            "quads.plugins.builtin.release.standard.get_hardware_dispatcher",
+            return_value=dispatcher,
+        ):
+            assert await plugin._init_hardware(host) is None
+
+        assert "host-a.example.com" not in plugin.hardware_dispatchers
+
+    @pytest.mark.asyncio
+    async def test_power_on_uses_own_host_dispatcher(self, plugin):
+        host_a = self._host("host-a.example.com")
+        host_b = self._host("host-b.example.com")
+        dispatcher_a = self._dispatcher()
+        dispatcher_b = self._dispatcher()
+
+        with patch(
+            "quads.plugins.builtin.release.standard.get_hardware_dispatcher",
+            side_effect=[dispatcher_a, dispatcher_b],
+        ):
+            assert await plugin.power_on_host(host_a) is True
+            assert await plugin.power_on_host(host_b) is True
+
+        dispatcher_a.set_power_state.assert_awaited_once_with("on")
+        dispatcher_b.set_power_state.assert_awaited_once_with("on")
+
+    @pytest.mark.asyncio
+    async def test_power_on_fails_when_init_fails(self, plugin):
+        host = self._host("host-a.example.com")
+        dispatcher = self._dispatcher()
+        dispatcher.init = AsyncMock(return_value=False)
+
+        with patch(
+            "quads.plugins.builtin.release.standard.get_hardware_dispatcher",
+            return_value=dispatcher,
+        ):
+            assert await plugin.power_on_host(host) is False
+
+        dispatcher.set_power_state.assert_not_awaited()

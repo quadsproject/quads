@@ -10,7 +10,11 @@ from typing import Dict, Any, Optional
 from quads.config import Config
 from quads.helpers.utils import is_supermicro
 from quads.plugins.interfaces.release import ReleasePlugin
-from quads.plugins.dispatchers import get_hardware_dispatcher, get_provisioner_dispatcher
+from quads.plugins.dispatchers import (
+    HardwareDispatcher,
+    get_hardware_dispatcher,
+    get_provisioner_dispatcher,
+)
 from quads.quads_api import QuadsApi
 from quads.tools.external.ipmi import IPMI
 from quads.plugins.manager import PluginManager
@@ -34,10 +38,23 @@ class StandardReleasePlugin(ReleasePlugin):
 
     def initialize(self, plugin_manager: Optional[PluginManager] = None):
         self.quads = QuadsApi(Config)
-        self.hardware_dispatcher = get_hardware_dispatcher(plugin_manager)
+        self._plugin_manager = plugin_manager
+        # Hardware dispatchers are per host: a shared dispatcher rebinds to
+        # the latest host on init, so parallel moves would send one host's
+        # power and boot commands to another host's BMC.
+        self.hardware_dispatchers: Dict[str, HardwareDispatcher] = {}
         self.provisioner_dispatcher = get_provisioner_dispatcher(plugin_manager)
-        self.hardware_initialized = False
         return True
+
+    async def _init_hardware(self, host_obj: Host) -> Optional[HardwareDispatcher]:
+        """Get or create this host's hardware dispatcher; None if init failed."""
+        dispatcher = self.hardware_dispatchers.get(host_obj.name)
+        if dispatcher is None:
+            dispatcher = get_hardware_dispatcher(self._plugin_manager)
+            if not await dispatcher.init(host_obj.name, host_obj.rack, host_obj.uloc, host_obj.blade):
+                return None
+            self.hardware_dispatchers[host_obj.name] = dispatcher
+        return dispatcher
 
     async def _report_progress(self, schedule_id, status, message="", error_message=""):
         if not schedule_id:
@@ -231,10 +248,11 @@ class StandardReleasePlugin(ReleasePlugin):
                     self._update_host_on_failure(host_obj, schedule_id=schedule_id, error_message="Failed at power_on")
                     return False
             else:
-                # Dell/HPE: serialize Badfish calls via semaphore so concurrent move
-                # tasks don't interleave on the shared singleton dispatcher.
+                # Dell/HPE: the semaphore bounds concurrency; per-host
+                # dispatchers keep parallel moves from interleaving on one
+                # hardware binding.
                 async with semaphore:
-                    self.hardware_initialized = False
+                    self.hardware_dispatchers.pop(host_obj.name, None)
                     ok, vendor = await self.prepare_host_hardware(
                         host_obj, boot_order, Config.get("badfish_interfaces_path")
                     )
@@ -254,7 +272,7 @@ class StandardReleasePlugin(ReleasePlugin):
                     await self._report_progress(schedule_id, "power_on", "Host powered on")
 
                     if vendor is None:
-                        vendor = self.hardware_dispatcher.get_vendor()
+                        vendor = self.hardware_dispatchers[host_obj.name].get_vendor()
 
                     os_type = Config.plugins["foreman"]["default_os"]
                     if _assignment and _assignment.ostype:
@@ -298,7 +316,7 @@ class StandardReleasePlugin(ReleasePlugin):
                     return False
             else:
                 async with semaphore:
-                    self.hardware_initialized = False
+                    self.hardware_dispatchers.pop(host_obj.name, None)
                     if not await self.power_off_host(host_obj):
                         self.logger.error(f"Failed to power off {host}")
                         self._update_host_on_failure(
@@ -334,13 +352,10 @@ class StandardReleasePlugin(ReleasePlugin):
     ) -> tuple[bool, Optional[str]]:
         """Prepare host hardware for rebuild. Returns (success, vendor)."""
         try:
-            if not self.hardware_initialized:
-                self.hardware_initialized = await self.hardware_dispatcher.init(
-                    host_obj.name, host_obj.rack, host_obj.uloc, host_obj.blade
-                )
-            if not self.hardware_initialized:
+            dispatcher = await self._init_hardware(host_obj)
+            if dispatcher is None:
                 return False, None
-            vendor = self.hardware_dispatcher.get_vendor()  # sync read after init, no yield between
+            vendor = dispatcher.get_vendor()
 
             # Reconcile BootMode before boot order selection. UEFI exposes
             # different boot device names than the BIOS mappings in
@@ -351,7 +366,7 @@ class StandardReleasePlugin(ReleasePlugin):
 
             if boot_order != Config.plugins["foreman"]["default_boot_order"]:
                 if vendor == "Dell":
-                    if not await self.hardware_dispatcher.change_boot(boot_order, interfaces_path):
+                    if not await dispatcher.change_boot(boot_order, interfaces_path):
                         self.logger.error(f"Could not set boot order for {host_obj.name}.")
                         return False, vendor
 
@@ -362,33 +377,30 @@ class StandardReleasePlugin(ReleasePlugin):
 
     async def power_on_host(self, host_obj: Host) -> bool:
         """Power on a host"""
-        if not self.hardware_initialized:
-            self.hardware_initialized = await self.hardware_dispatcher.init(
-                host_obj.name, host_obj.rack, host_obj.uloc, host_obj.blade
-            )
-        return await self.hardware_dispatcher.set_power_state("on")
+        dispatcher = await self._init_hardware(host_obj)
+        if dispatcher is None:
+            return False
+        return await dispatcher.set_power_state("on")
 
     async def power_off_host(self, host_obj: Host) -> bool:
         """Power off a host"""
-        if not self.hardware_initialized:
-            self.hardware_initialized = await self.hardware_dispatcher.init(
-                host_obj.name, host_obj.rack, host_obj.uloc, host_obj.blade
-            )
-        return await self.hardware_dispatcher.set_power_state("off")
+        dispatcher = await self._init_hardware(host_obj)
+        if dispatcher is None:
+            return False
+        return await dispatcher.set_power_state("off")
 
     async def cleanup_virtual_media(self, host_obj) -> bool:
         """Cleanup virtual media and remote images"""
 
         success = True
-        if not self.hardware_initialized:
-            self.hardware_initialized = await self.hardware_dispatcher.init(
-                host_obj.name, host_obj.rack, host_obj.uloc, host_obj.blade
-            )
-        if not await self.hardware_dispatcher.unmount_virtual_media():
+        dispatcher = await self._init_hardware(host_obj)
+        if dispatcher is None:
+            return False
+        if not await dispatcher.unmount_virtual_media():
             self.logger.warning(f"Could not unmount virtual media for {host_obj.name}.")
             success = False
 
-        if not await self.hardware_dispatcher.detach_remote_image():
+        if not await dispatcher.detach_remote_image():
             self.logger.warning(f"Could not detach remote image for {host_obj.name}.")
             success = False
 
@@ -406,11 +418,12 @@ class StandardReleasePlugin(ReleasePlugin):
 
     async def _is_one_time_boot_set(self, host_obj: Host) -> bool:
         try:
-            boot_mode = await self.hardware_dispatcher.get_bios_attribute("BootMode")
+            dispatcher = self.hardware_dispatchers[host_obj.name]
+            boot_mode = await dispatcher.get_bios_attribute("BootMode")
             boot_seq = "UefiBootSeq" if boot_mode == "Uefi" else "BootSeq"
 
-            current_mode = await self.hardware_dispatcher.get_bios_attribute("OneTimeBootMode")
-            current_device = await self.hardware_dispatcher.get_bios_attribute(f"OneTime{boot_seq}Dev")
+            current_mode = await dispatcher.get_bios_attribute("OneTimeBootMode")
+            current_device = await dispatcher.get_bios_attribute(f"OneTime{boot_seq}Dev")
 
             if current_mode == f"OneTime{boot_seq}" and current_device:
                 self.logger.info("One-time boot already set to %s on %s, skipping." % (current_device, host_obj.name))
@@ -421,26 +434,27 @@ class StandardReleasePlugin(ReleasePlugin):
             )
         return False
 
-    async def _read_bootmode(self) -> Optional[str]:
+    async def _read_bootmode(self, host_obj: Host) -> Optional[str]:
         """Read BootMode, retrying transient BMC failures before giving up."""
+        dispatcher = self.hardware_dispatchers[host_obj.name]
         for attempt in range(3):
-            current = await self.hardware_dispatcher.get_bios_attribute("BootMode")
+            current = await dispatcher.get_bios_attribute("BootMode")
             if current is not None:
                 return current
             if attempt < 2:
                 await asyncio.sleep(self.bootmode_poll_interval)
         return None
 
-    async def _pending_bootmode(self) -> Optional[str]:
-        return await self.hardware_dispatcher.get_pending_bios_attribute("BootMode")
+    async def _pending_bootmode(self, host_obj: Host) -> Optional[str]:
+        return await self.hardware_dispatchers[host_obj.name].get_pending_bios_attribute("BootMode")
 
     async def _clear_bootmode_jobs(self, host_obj: Host) -> bool:
         self.logger.warning(f"Clearing iDRAC job queue on {host_obj.name} before retrying BootMode.")
-        if not await self.hardware_dispatcher.clear_job_queue():
+        if not await self.hardware_dispatchers[host_obj.name].clear_job_queue():
             self.logger.error(f"Could not clear job queue on {host_obj.name}, aborting rebuild.")
             return False
         await asyncio.sleep(self.bootmode_poll_interval)
-        if not await self.hardware_dispatcher.clear_pending_bios():
+        if not await self.hardware_dispatchers[host_obj.name].clear_pending_bios():
             self.logger.error(f"Could not clear pending BIOS configuration on {host_obj.name}, aborting rebuild.")
             return False
         await asyncio.sleep(self.bootmode_poll_interval)
@@ -448,14 +462,15 @@ class StandardReleasePlugin(ReleasePlugin):
 
     async def _apply_bootmode_with_retry(self, host_obj: Host) -> bool:
         """Set host_obj.bootmode, clearing a blocking pending config once."""
+        dispatcher = self.hardware_dispatchers[host_obj.name]
         attributes = {"BootMode": host_obj.bootmode}
-        if await self.hardware_dispatcher.set_bios_attribute(attributes):
+        if await dispatcher.set_bios_attribute(attributes):
             return True
 
         self.logger.error(f"Failed to set boot mode on {host_obj.name}.")
         if not await self._clear_bootmode_jobs(host_obj):
             return False
-        if not await self.hardware_dispatcher.set_bios_attribute(attributes):
+        if not await dispatcher.set_bios_attribute(attributes):
             self.logger.error(f"Failed to set boot mode on {host_obj.name}.")
             return False
         return True
@@ -466,13 +481,13 @@ class StandardReleasePlugin(ReleasePlugin):
         if not desired:
             return True
 
-        current = await self._read_bootmode()
+        current = await self._read_bootmode(host_obj)
         if current is None:
             self.logger.error(f"Could not read BootMode on {host_obj.name}, aborting rebuild.")
             return False
 
         try:
-            pending = await self._pending_bootmode()
+            pending = await self._pending_bootmode(host_obj)
         except Exception as e:
             self.logger.error(f"Could not read pending BootMode on {host_obj.name}: {e}")
             return False
@@ -496,7 +511,7 @@ class StandardReleasePlugin(ReleasePlugin):
             return False
 
         self.logger.info(f"Rebooting {host_obj.name} to apply BootMode {desired}.")
-        if not await self.hardware_dispatcher.reboot_server(graceful=False):
+        if not await self.hardware_dispatchers[host_obj.name].reboot_server(graceful=False):
             self.logger.error(f"Failed to reboot {host_obj.name} to apply BootMode {desired}.")
             return False
 
@@ -505,8 +520,9 @@ class StandardReleasePlugin(ReleasePlugin):
     async def _wait_for_bootmode(self, host_obj: Host, desired: str) -> bool:
         """Wait for a pending BootMode change to be reported by the BMC."""
         deadline = time.monotonic() + self.bootmode_apply_timeout
+        dispatcher = self.hardware_dispatchers[host_obj.name]
         while time.monotonic() < deadline:
-            current = await self.hardware_dispatcher.get_bios_attribute("BootMode")
+            current = await dispatcher.get_bios_attribute("BootMode")
             if current and current.lower() == desired.lower():
                 self.logger.info(f"BootMode {current} applied on {host_obj.name}.")
                 return True
@@ -517,7 +533,7 @@ class StandardReleasePlugin(ReleasePlugin):
         )
         # boot_to_type() is the next queue-clearing path and never runs after this
         # abort, so drop the stale BIOS job rather than leave it for a manual retry.
-        if not await self.hardware_dispatcher.clear_job_queue():
+        if not await dispatcher.clear_job_queue():
             self.logger.warning(f"Could not clear job queue on {host_obj.name} after BootMode timeout.")
         return False
 
@@ -531,7 +547,7 @@ class StandardReleasePlugin(ReleasePlugin):
         pending = None
         for attempt in range(self.bootmode_clear_attempts):
             try:
-                pending = await self._pending_bootmode()
+                pending = await self._pending_bootmode(host_obj)
             except Exception as e:
                 self.logger.error(f"Could not read pending BootMode on {host_obj.name}: {e}")
                 return False
@@ -553,25 +569,22 @@ class StandardReleasePlugin(ReleasePlugin):
 
     async def reboot_for_rebuild(self, host_obj: Host, interfaces_path: str) -> bool:
         """Reboot host for rebuild"""
-        if not self.hardware_initialized:
-            self.hardware_initialized = await self.hardware_dispatcher.init(
-                host_obj.name, host_obj.rack, host_obj.uloc, host_obj.blade
-            )
-        if not self.hardware_initialized:
+        dispatcher = await self._init_hardware(host_obj)
+        if dispatcher is None:
             self.logger.error(f"Hardware not initialized for {host_obj.name}")
             return False
 
         # prepare_host_hardware() has already reconciled BootMode. boot_to_type()
         # clears the pending job queue, so do not queue another BootMode change here.
         if not await self._is_one_time_boot_set(host_obj):
-            if not await self.hardware_dispatcher.boot_to_type(
+            if not await dispatcher.boot_to_type(
                 Config.plugins["foreman"]["default_boot_order"],
                 interfaces_path,
             ):
                 self.logger.error(f"Error setting PXE boot on {host_obj.name}.")
                 return False
 
-        if not await self.hardware_dispatcher.reboot_server(graceful=False):
+        if not await dispatcher.reboot_server(graceful=False):
             self.logger.error(f"Error rebooting server: {host_obj.name}")
             return False
 

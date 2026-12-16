@@ -1,0 +1,37 @@
+QUADS issues #712-#720 - Gerrit patchsets (submitted to development, 2026-09-03)
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248192
+https://github.com/quadsproject/quads/issues/712
+Fix --mod-interface pxe/maintenance-only toggles (dict membership instead of hasattr on cli_args) and apply boolean False server-side so --no-pxe-boot/--no-maintenance actually take effect.
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248193
+https://github.com/quadsproject/quads/issues/713
+Make --mod-cloud honor --boot-order (validated against the badfish host types) instead of silently dropping the flag.
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248195
+https://github.com/quadsproject/quads/issues/714
+Remove the dead --move-command option/constants that pointed at the deleted move_and_rebuild.py, and document how to replace the standard release plugin.
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248198
+https://github.com/quadsproject/quads/issues/715
+Drop the unreachable /results and /available_hosts route decorators (kept as in-process helpers) and delete three dead web templates.
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248199
+https://github.com/quadsproject/quads/issues/716
+Return HTTP 201 for login, register (new-user path) and every create endpoint (assignments, hosts, clouds, schedules, schedules/batch, vlans, and per-host disks/interfaces/memory/processors); make the CLI tolerant of 2xx on create and align swagger.yaml and the API tests.
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248200
+https://github.com/quadsproject/quads/issues/717
+Add the two missing Alembic migrations to setup.cfg so the packaged list matches all 13 files in migrations/versions.
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248201
+https://github.com/quadsproject/quads/issues/718
+Set SQLALCHEMY_DATABASE_URI in quads-web.service to match quads-server, and rewrite .env.example to only the values QUADS actually reads.
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248202
+https://github.com/quadsproject/quads/issues/719
+Remove dead config keys (default_wipe, ssm_enable_sched_window, foreman default_ptable/default_medium) and rename the aws_cloud plugin block to aws to match the plugin name.
+
+https://review.gerrithub.io/c/quadsproject/quads/+/1248203
+https://github.com/quadsproject/quads/issues/720
+Add --notify to the cron header command list and remove the dead /var/log/quads-regen-heatmap.log logrotate rule.
