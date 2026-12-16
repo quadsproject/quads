@@ -215,6 +215,44 @@ class TestCheckAccess:
         assert response.json["error"] == "Forbidden"
         assert response.json["message"] == "Account is disabled"
 
+    def test_malformed_basic_header_returns_400(self, test_client):
+        """
+        | GIVEN: Client with defaults in database
+        | WHEN: User sends a Basic auth header whose credentials cannot be parsed
+        | THEN: The request is rejected as malformed, not a 500
+        """
+        response = unwrap_json(
+            test_client.post(
+                "/api/v3/clouds",
+                json=dict(),
+                headers={"Authorization": "Basic x"},
+            )
+        )
+        assert response.status_code == 400
+        assert response.json["error"] == "Bad Request"
+        assert response.json["message"] == "Authorization header malformed"
+
+    @patch("quads.server.blueprints.capture_exception")
+    @patch("quads.server.models.db.session")
+    def test_basic_server_error_is_captured(self, db_session, mock_capture, test_client):
+        """
+        | GIVEN: Client with defaults in database
+        | WHEN: A server error occurs while handling basic auth
+        | THEN: The error is reported to Sentry and a 500 is returned
+        """
+        db_session.query.side_effect = SQLAlchemyError("boom")
+        credentials = base64.b64encode(b"regularuser@example.com:password").decode("utf-8")
+        response = unwrap_json(
+            test_client.post(
+                "/api/v3/clouds",
+                json=dict(),
+                headers={"Authorization": "Basic " + credentials},
+            )
+        )
+        assert response.status_code == 500
+        assert response.json["message"] == "Something went wrong"
+        mock_capture.assert_called_once()
+
 
 class TestRegistration:
     def test_invalid_missing(self, test_client):

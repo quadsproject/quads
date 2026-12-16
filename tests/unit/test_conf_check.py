@@ -299,3 +299,107 @@ class TestConfCheckResult:
         finding = CheckFinding("test.yml", "default_value", "error", "key", "msg")
         result = ConfCheckResult(findings=[finding], files_checked=5)
         assert not result.passed
+
+
+class TestCheckSentryConfig:
+    def test_disabled_sentry_produces_no_findings(self, tmp_path):
+        (tmp_path / "quads.yml").write_text(
+            "domain: mylab.com\n"
+            "quads_url: https://quads.mylab.com\n"
+            "quads_api_secret_key: a-real-key\n"
+            "sentry:\n"
+            "  enabled: false\n"
+            '  dsn: ""\n'
+        )
+        findings = [f for f in check_default_values(str(tmp_path)) if f.check_type == "sentry_config"]
+        assert findings == []
+
+    def test_enabled_sentry_missing_dsn_flagged(self, tmp_path, monkeypatch):
+        monkeypatch.delenv("SENTRY_DSN", raising=False)
+        (tmp_path / "quads.yml").write_text(
+            "domain: mylab.com\n" "quads_api_secret_key: a-real-key\n" "sentry:\n" "  enabled: true\n" '  dsn: ""\n'
+        )
+        findings = [f for f in check_default_values(str(tmp_path)) if f.key == "sentry.dsn"]
+        assert len(findings) == 1
+        assert findings[0].severity == "error"
+
+    def test_enabled_sentry_missing_ca_certs_flagged(self, tmp_path, monkeypatch):
+        monkeypatch.delenv("SENTRY_CA_CERTS", raising=False)
+        (tmp_path / "quads.yml").write_text(
+            "domain: mylab.com\n"
+            "quads_api_secret_key: a-real-key\n"
+            "sentry:\n"
+            "  enabled: true\n"
+            "  dsn: https://key@sentry.example.com/1\n"
+            "  ca_certs: /nonexistent/path/sentry.crt\n"
+        )
+        findings = [f for f in check_default_values(str(tmp_path)) if f.key == "sentry.ca_certs"]
+        assert len(findings) == 1
+        assert findings[0].severity == "error"
+
+    def test_enabled_sentry_invalid_sample_rate_flagged(self, tmp_path):
+        (tmp_path / "quads.yml").write_text(
+            "domain: mylab.com\n"
+            "quads_api_secret_key: a-real-key\n"
+            "sentry:\n"
+            "  enabled: true\n"
+            "  dsn: https://key@sentry.example.com/1\n"
+            "  traces_sample_rate: 1.5\n"
+        )
+        findings = [f for f in check_default_values(str(tmp_path)) if f.key == "sentry.traces_sample_rate"]
+        assert len(findings) == 1
+        assert findings[0].severity == "error"
+
+    def test_enabled_sentry_valid_config_with_ca_file(self, tmp_path, monkeypatch):
+        ca = tmp_path / "sentry.crt"
+        ca.write_text("cert")
+        monkeypatch.setattr("quads.tools.conf_check.importlib.util.find_spec", lambda name: object())
+        (tmp_path / "quads.yml").write_text(
+            "domain: mylab.com\n"
+            "quads_api_secret_key: a-real-key\n"
+            "sentry:\n"
+            "  enabled: true\n"
+            "  dsn: https://key@sentry.example.com/1\n"
+            f"  ca_certs: {ca}\n"
+            "  traces_sample_rate: 0.1\n"
+        )
+        findings = [f for f in check_default_values(str(tmp_path)) if f.check_type == "sentry_config"]
+        assert findings == []
+
+    def test_non_string_dsn_flagged(self, tmp_path, monkeypatch):
+        monkeypatch.delenv("SENTRY_DSN", raising=False)
+        (tmp_path / "quads.yml").write_text(
+            "domain: mylab.com\n" "quads_api_secret_key: a-real-key\n" "sentry:\n" "  enabled: true\n" "  dsn: 12345\n"
+        )
+        findings = [f for f in check_default_values(str(tmp_path)) if f.key == "sentry.dsn"]
+        assert len(findings) == 1
+        assert findings[0].severity == "error"
+        assert "must be a string" in findings[0].message
+
+    def test_non_string_ca_certs_flagged(self, tmp_path, monkeypatch):
+        monkeypatch.delenv("SENTRY_CA_CERTS", raising=False)
+        (tmp_path / "quads.yml").write_text(
+            "domain: mylab.com\n"
+            "quads_api_secret_key: a-real-key\n"
+            "sentry:\n"
+            "  enabled: true\n"
+            "  dsn: https://key@sentry.example.com/1\n"
+            "  ca_certs: true\n"
+        )
+        findings = [f for f in check_default_values(str(tmp_path)) if f.key == "sentry.ca_certs"]
+        assert len(findings) == 1
+        assert findings[0].severity == "error"
+        assert "must be a string" in findings[0].message
+
+    def test_enabled_sentry_warns_when_sdk_missing(self, tmp_path, monkeypatch):
+        monkeypatch.setattr("quads.tools.conf_check.importlib.util.find_spec", lambda name: None)
+        (tmp_path / "quads.yml").write_text(
+            "domain: mylab.com\n"
+            "quads_api_secret_key: a-real-key\n"
+            "sentry:\n"
+            "  enabled: true\n"
+            "  dsn: https://key@sentry.example.com/1\n"
+        )
+        findings = [f for f in check_default_values(str(tmp_path)) if f.key == "sentry.enabled"]
+        assert len(findings) == 1
+        assert findings[0].severity == "warning"

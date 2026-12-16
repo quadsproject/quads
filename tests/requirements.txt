@@ -10,3 +10,4 @@ pyyaml>=3.10
 aiohttp==3.12.4
 requests>=2.31.0
 GitPython>=3.1.36
+sentry-sdk>=1.17.0,<3.0.0

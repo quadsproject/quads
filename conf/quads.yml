@@ -127,3 +127,18 @@ omit_network_move:
 # provisioning pipeline at the same time. Each host gets its own hardware
 # dispatcher, so this only bounds load on Foreman and the iDRAC fleet.
 move_concurrency: 10
+
+# Optional Sentry error & performance monitoring for quads-server (self-hosted or SaaS).
+# Requires the optional 'python3-sentry-sdk' RPM (or 'pip install quads[sentry]').
+# Values may also be overridden via SENTRY_ENABLED, SENTRY_DSN, SENTRY_ENVIRONMENT,
+# SENTRY_CA_CERTS, and SENTRY_TRACES_SAMPLE_RATE environment variables.
+sentry:
+  enabled: false
+  dsn: ""
+  # Defaults to lab_name (from quadsweb.yml) or "production" if left blank
+  environment: ""
+  # Optional PEM CA bundle path for self-hosted Sentry with a private/self-signed CA.
+  # Defaults to the OS CA trust bundle (e.g. /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem) when present.
+  ca_certs: ""
+  # Performance tracing sample rate between 0.0 (disabled) and 1.0 (100%)
+  traces_sample_rate: 0.0
