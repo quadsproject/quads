@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "818a7bd7_b56f614c",
+        "filename": "setup.cfg",
+        "patchSetId": 2
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-17T22:43:36Z",
+      "side": 1,
+      "message": "sentry.py:231 passes include_local_variables to sentry_sdk.init, but this floor admits 1.14.0-1.16.x where the option does not exist (1.x _get_options raises TypeError: Unknown option; the option first appears in 1.17.0, verified against the 1.14.0/1.16.0/1.17.0 sources). An exactly-1.14 resolution makes init_sentry raise inside create_app and quads-server never starts. Bump to sentry-sdk\u003e\u003d1.17.0.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a5310729_914462d5",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1039965
+      },
+      "writtenOn": "2026-12-17T22:43:36Z",
+      "side": 1,
+      "message": "Forward-compat note: SDK 3.x removes include_local_variables (data_collection.stack_frame_variables replaces it) and also drops ca_certs. A version guard here would keep a future major bump from crashing startup, matching the shim treatment the integrations already get.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
