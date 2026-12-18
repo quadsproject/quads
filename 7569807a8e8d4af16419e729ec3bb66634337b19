@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0c337df8_0456b433",
+        "filename": "setup.cfg",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T21:49:27Z",
+      "side": 1,
+      "message": "Thanks for the detail. Leaving this open until PS3 actually lands on Gerrit so the fix can be checked against the real diff.",
+      "parentUuid": "b0d282d7_53b3d60a",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "818a7bd7_b56f614c",
         "filename": "setup.cfg",
         "patchSetId": 2
@@ -67,6 +85,24 @@
       "side": 1,
       "message": "Addressed: floor bumped to sentry-sdk\u003e\u003d1.17.0,\u003c3.0.0, so 1.14-1.16.x (no include_local_variables) can no longer resolve.",
       "parentUuid": "818a7bd7_b56f614c",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "312204ac_0013a965",
+        "filename": "setup.cfg",
+        "patchSetId": 2
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T21:49:27Z",
+      "side": 1,
+      "message": "Thanks for the detail. Leaving this open until PS3 actually lands on Gerrit so the fix can be checked against the real diff.",
+      "parentUuid": "5c73777f_4dd081a4",
       "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -108,6 +144,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f386da8c_f6065132",
+        "filename": "src/quads/server/blueprints/__init__.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T21:49:27Z",
+      "side": 1,
+      "message": "Thanks for the detail. Leaving this open until PS3 actually lands on Gerrit so the fix can be checked against the real diff.",
+      "parentUuid": "755030cd_4c71bc13",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5ae90a1b_d7989f9f",
         "filename": "src/quads/server/sentry.py",
         "patchSetId": 2
@@ -137,6 +191,24 @@
       "side": 1,
       "message": "Addressed: added _scrub_query_string, which parses the raw query string with parse_qsl and applies _is_sensitive_key / _scrub_string per pair (returns the original untouched when nothing matched). ?api_key\u003d/?token\u003d are now filtered. Added test_scrubs_sensitive_query_string.",
       "parentUuid": "5ae90a1b_d7989f9f",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "06c9cb40_89d9a30e",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T21:49:27Z",
+      "side": 1,
+      "message": "Thanks for the detail. Leaving this open until PS3 actually lands on Gerrit so the fix can be checked against the real diff.",
+      "parentUuid": "4f991217_cb282f3e",
       "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -195,6 +267,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ceddc2fe_6841b0e1",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T21:49:27Z",
+      "side": 1,
+      "message": "Thanks for the detail. Leaving this open until PS3 actually lands on Gerrit so the fix can be checked against the real diff.",
+      "parentUuid": "ac8a5154_cf174f52",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a5310729_914462d5",
         "filename": "src/quads/server/sentry.py",
         "patchSetId": 2
@@ -224,6 +314,24 @@
       "side": 1,
       "message": "Addressed via the \u003c3.0.0 cap in setup.cfg: SDK 3.x (which drops include_local_variables and ca_certs) can no longer resolve, so a future major bump fails at dependency resolution instead of crashing startup. Chose the cap over a runtime version guard to keep the init path simple.",
       "parentUuid": "a5310729_914462d5",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c63accc2_d687ce8d",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T21:49:27Z",
+      "side": 1,
+      "message": "Thanks for the detail. Leaving this open until PS3 actually lands on Gerrit so the fix can be checked against the real diff.",
+      "parentUuid": "23538b59_31d9421c",
       "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
