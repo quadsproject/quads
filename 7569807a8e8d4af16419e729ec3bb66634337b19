@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b0d282d7_53b3d60a",
+        "filename": "setup.cfg",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-18T14:59:50Z",
+      "side": 1,
+      "message": "Addressed: added sentry-sdk\u003e\u003d1.17.0,\u003c3.0.0 to tests/requirements.txt so CI installs the real SDK, plus a non-mocked test_real_sdk_init_accepts_options smoke test (importorskip-guarded) that exercises the real sentry_sdk.init path.",
+      "parentUuid": "c55cea6e_1d2b48c2",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "818a7bd7_b56f614c",
         "filename": "setup.cfg",
         "patchSetId": 2
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-17T22:43:36Z",
       "side": 1,
       "message": "sentry.py:231 passes include_local_variables to sentry_sdk.init, but this floor admits 1.14.0-1.16.x where the option does not exist (1.x _get_options raises TypeError: Unknown option; the option first appears in 1.17.0, verified against the 1.14.0/1.16.0/1.17.0 sources). An exactly-1.14 resolution makes init_sentry raise inside create_app and quads-server never starts. Bump to sentry-sdk\u003e\u003d1.17.0.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c73777f_4dd081a4",
+        "filename": "setup.cfg",
+        "patchSetId": 2
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-18T14:59:50Z",
+      "side": 1,
+      "message": "Addressed: floor bumped to sentry-sdk\u003e\u003d1.17.0,\u003c3.0.0, so 1.14-1.16.x (no include_local_variables) can no longer resolve.",
+      "parentUuid": "818a7bd7_b56f614c",
       "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -54,6 +90,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "755030cd_4c71bc13",
+        "filename": "src/quads/server/blueprints/__init__.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-18T14:59:50Z",
+      "side": 1,
+      "message": "Addressed: the Basic branch now returns 400 when request.authorization is None (malformed input, same status as before) and wraps the credential lookup in the same try/except + capture_exception as the Bearer branch, so genuine server errors in this path are now reported. Malformed headers stay a 400 rather than becoming Sentry noise. Added test_malformed_basic_header_returns_400 and test_basic_server_error_is_captured.",
+      "parentUuid": "56e1c493_ecbddcad",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5ae90a1b_d7989f9f",
         "filename": "src/quads/server/sentry.py",
         "patchSetId": 2
@@ -65,6 +119,24 @@
       "writtenOn": "2026-12-18T13:37:26Z",
       "side": 1,
       "message": "Sentry\u0027s WSGI integration always sends request.query_string as a raw string (sentry_sdk/integrations/wsgi.py, not gated by send_default_pii), but this only scrubs the dict form. A query string like ?api_key\u003d... or ?token\u003d... reaches Sentry unredacted. Scrub it the same way request[\"data\"] is scrubbed: parse into key/value pairs and apply _is_sensitive_key/_scrub_value.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4f991217_cb282f3e",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-18T14:59:50Z",
+      "side": 1,
+      "message": "Addressed: added _scrub_query_string, which parses the raw query string with parse_qsl and applies _is_sensitive_key / _scrub_string per pair (returns the original untouched when nothing matched). ?api_key\u003d/?token\u003d are now filtered. Added test_scrubs_sensitive_query_string.",
+      "parentUuid": "5ae90a1b_d7989f9f",
       "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -105,6 +177,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ac8a5154_cf174f52",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-18T14:59:50Z",
+      "side": 1,
+      "message": "Addressed: dsn and ca_certs are now type-checked before .strip(). A non-string dsn logs a warning and skips init; a non-string ca_certs falls back to the system bundle. conf_check._check_sentry_config now emits a \u0027must be a string\u0027 finding for each instead of crashing. Tests added in test_sentry.py and test_conf_check.py.",
+      "parentUuid": "ea1565a7_ff7ff7e6",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a5310729_914462d5",
         "filename": "src/quads/server/sentry.py",
         "patchSetId": 2
@@ -116,6 +206,24 @@
       "writtenOn": "2026-12-17T22:43:36Z",
       "side": 1,
       "message": "Forward-compat note: SDK 3.x removes include_local_variables (data_collection.stack_frame_variables replaces it) and also drops ca_certs. A version guard here would keep a future major bump from crashing startup, matching the shim treatment the integrations already get.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "23538b59_31d9421c",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-18T14:59:50Z",
+      "side": 1,
+      "message": "Addressed via the \u003c3.0.0 cap in setup.cfg: SDK 3.x (which drops include_local_variables and ca_certs) can no longer resolve, so a future major bump fails at dependency resolution instead of crashing startup. Chose the cap over a runtime version guard to keep the init path simple.",
+      "parentUuid": "a5310729_914462d5",
       "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
