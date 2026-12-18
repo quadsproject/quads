@@ -36,6 +36,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "4815f516_969002a1",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T21:49:28Z",
+      "side": 1,
+      "message": "Thanks for the detail. Leaving this open until PS3 actually lands on Gerrit so the fix can be checked against the real diff.",
+      "parentUuid": "b96f2305_eb8ed0ff",
+      "revId": "4c9d9f81528938ee1af439b433d1141a8278ea34",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "0dda7113_41ffd9d4",
