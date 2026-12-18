@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c55cea6e_1d2b48c2",
+        "filename": "setup.cfg",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T13:37:26Z",
+      "side": 1,
+      "message": "tox.ini\u0027s deps don\u0027t add this [sentry] extra, and requirements.txt/tests/requirements.txt don\u0027t list sentry-sdk, so test_sentry.py entirely mocks sentry_sdk via sys.modules. The real SDK init path, including the include_local_variables incompatibility already flagged on this change, is never exercised by CI.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "818a7bd7_b56f614c",
         "filename": "setup.cfg",
         "patchSetId": 2
@@ -20,6 +37,74 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "56e1c493_ecbddcad",
+        "filename": "src/quads/server/blueprints/__init__.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T13:37:26Z",
+      "side": 1,
+      "message": "This branch has no try/except, unlike the Bearer branch above. A malformed Authorization: Basic header (no credentials) raises TypeError here, which the app-wide @errorhandler(TypeError) catches and turns into a 400 before Flask fires got_request_exception, so Sentry never sees it, manually or automatically. Confirmed with a test client: status 400, capture_exception not called. Worth the same handling as the Bearer branch for consistent visibility.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5ae90a1b_d7989f9f",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T13:37:26Z",
+      "side": 1,
+      "message": "Sentry\u0027s WSGI integration always sends request.query_string as a raw string (sentry_sdk/integrations/wsgi.py, not gated by send_default_pii), but this only scrubs the dict form. A query string like ?api_key\u003d... or ?token\u003d... reaches Sentry unredacted. Scrub it the same way request[\"data\"] is scrubbed: parse into key/value pairs and apply _is_sensitive_key/_scrub_value.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "47eb1ae5_7faf7968",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T13:37:26Z",
+      "side": 1,
+      "message": "Nit: no isinstance(raw, bool) guard here, so traces_sample_rate: true silently becomes float(True) \u003d\u003d 1.0 (100% tracing, no warning) at runtime. conf_check.py\u0027s _check_sentry_config explicitly rejects a boolean as invalid, so the preflight check and the runtime disagree on this value. No test covers a boolean either side.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea1565a7_ff7ff7e6",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T13:37:26Z",
+      "side": 1,
+      "message": "dsn here and ca_certs on line 207 call .strip() unconditionally. A non-string YAML scalar (e.g. ca_certs: true, dsn: 12345) raises AttributeError, crashing create_app() at startup. The same .strip() pattern in conf_check.py\u0027s _check_sentry_config crashes the same way instead of producing a finding, so the preflight check can\u0027t catch this either. Coerce with str(...) or validate the type first in both places.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a5310729_914462d5",
         "filename": "src/quads/server/sentry.py",
         "patchSetId": 2
@@ -31,6 +116,23 @@
       "writtenOn": "2026-12-17T22:43:36Z",
       "side": 1,
       "message": "Forward-compat note: SDK 3.x removes include_local_variables (data_collection.stack_frame_variables replaces it) and also drops ca_certs. A version guard here would keep a future major bump from crashing startup, matching the shim treatment the integrations already get.",
+      "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "31d5244e_c7bf731f",
+        "filename": "src/quads/tools/conf_check.py",
+        "patchSetId": 2
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 1006732
+      },
+      "writtenOn": "2026-12-18T13:37:26Z",
+      "side": 1,
+      "message": "Nit: this YAML-load fallback can\u0027t run in practice. check_default_values always runs the domain/quads_url/quads_api_secret_key checks first, which already populate loaded[\"quads.yml\"] before _check_sentry_config runs. No test calls this function directly either.",
       "revId": "7569807a8e8d4af16419e729ec3bb66634337b19",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
