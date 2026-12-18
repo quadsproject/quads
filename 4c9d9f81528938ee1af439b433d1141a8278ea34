@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "b96f2305_eb8ed0ff",
+        "filename": "src/quads/server/sentry.py",
+        "patchSetId": 1
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1004250
+      },
+      "writtenOn": "2026-12-18T14:59:52Z",
+      "side": 1,
+      "message": "Addressed in setup.cfg (PS3): floor bumped to sentry-sdk\u003e\u003d1.17.0,\u003c3.0.0, so the exactly-1.14.x resolution that raised TypeError: Unknown option can no longer happen.",
+      "parentUuid": "9c59b082_760e943f",
+      "revId": "4c9d9f81528938ee1af439b433d1141a8278ea34",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "0dda7113_41ffd9d4",
